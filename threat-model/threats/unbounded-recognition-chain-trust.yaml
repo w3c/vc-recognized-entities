@@ -58,7 +58,8 @@ response:
       chain. An entity in the middle of the chain might be recognized for
       more than one action. Every one of those actions has to pass its rules.
       This lets a [=E1|list publisher=] limit who the entities it recognizes
-      can go on to recognize. There are two risks that remain: 1) A
-      recognizer that attaches no rules sets no limits, and 2) a [=E4|verifier=]
-      that recognizes an entity in the middle of the chain stops checking there.
-      It does not run the rules set above that entity.
+      can go on to recognize. Discovery always follows the chain to the top
+      of the recognition hierarchy, so a [=E4|verifier=] that recognizes an
+      entity in the middle of the chain still runs the rules set above that
+      entity. One risk remains: a recognizer that attaches no rules sets no
+      limits.

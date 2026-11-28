@@ -904,7 +904,7 @@ property, as defined in Section [[[#recognizedentity]]], that references a
 document of recognized entities in which the [=issuer=] itself appears; this
 enables the [=credential-based discovery=] process described in Section
 [[[#credential-based-discovery]]], allowing a [=verifier=] to traverse the
-recognition hierarchy until it reaches an [=issuer=] it recognizes.
+recognition hierarchy until it reaches the top of that hierarchy.
               </td>
             </tr>
             <tr>
@@ -1460,11 +1460,10 @@ raises a `LIMIT_EXCEEDED_ERROR`.
 
         <p>
 <dfn class="export">Credential-based discovery</dfn> is the process by which a
-[=verifier=] that receives a [=verifiable credential=] from an unknown
-[=issuer=] locates a [=recognized entity credential=] that recognizes that
-[=issuer=], and, if necessary, traverses a hierarchy of [=recognized entity
-credentials=] until it reaches one whose own [=issuer=] the [=verifier=]
-recognizes.
+[=verifier=] that receives a [=verifiable credential=] locates a [=recognized
+entity credential=] that recognizes its [=issuer=], and then traverses a
+hierarchy of [=recognized entity credentials=] until it reaches the top of that
+hierarchy.
         </p>
 
         <p>
@@ -1472,13 +1471,14 @@ The mechanism relies on the `recognizedIn` property. When present on the
 `issuer` object of a [=verifiable credential=], including on the `issuer` object
 of a [=recognized entity credential=], the `recognizedIn` property references a
 [=verifiable credential=] of recognized entities that lists that [=issuer=] as a
-[=recognized entity=]. A [=verifier=] can fetch the referenced [=verifiable
-credential=] and inspect the [=issuer=] of <em>that</em>
-[=verifiable credential=]. If the [=verifier=] recognizes that [=issuer=],
-discovery succeeds. If it does not, the [=verifier=] can follow the
-`recognizedIn` property on the fetched [=verifiable credential=]'s `issuer`
-object to move one level up the hierarchy, repeating the process until it
-reaches an [=issuer=] it recognizes or a configured limit is reached.
+[=recognized entity=]. A [=verifier=] fetches the referenced [=verifiable
+credential=]. It then follows the `recognizedIn` property on the fetched
+[=verifiable credential=]'s `issuer` object to move one level up the
+hierarchy. It repeats this until it reaches an `issuer` object that has no
+`recognizedIn` property, or until a configured limit is reached. The
+[=verifier=] does not stop at an [=issuer=] it recognizes. A recognizer higher
+in the hierarchy can set limits on the entities below it, and the [=verifier=]
+needs the whole chain to check those limits.
         </p>
 
         <p>
@@ -1495,8 +1495,7 @@ and fetch the [=recognized entity credentials=] directly.
 
         <p>
 To perform [=credential-based discovery=] on a [=verifiable credential=]
-(<var>credential</var>) against a configured set of recognized [=issuers=]
-(<var>recognizedIssuers</var>), within a time budget (<var>maxDuration</var>),
+(<var>credential</var>), within a time budget (<var>maxDuration</var>),
 and an optional set of [=holder=]-provided
 [=verifiable credentials=] (<var>providedDocuments</var>), a [=verifier=] runs
 the following algorithm. The algorithm returns a <var>chain</var>, which is a
@@ -1506,13 +1505,13 @@ followed by each [=recognized entity credential=] found by following
 [[[#recognition-validation]]] on the returned <var>chain</var>.
         </p>
 
-        <p class="note" title="Reaching an anchor does not end validation">
-This algorithm stops once it reaches an [=issuer=] in
-<var>recognizedIssuers</var>, because there is no reason to retrieve more
-[=verifiable credentials=] after finding a candidate anchor. That test
-bounds retrieval, but it does not establish recognition. A <var>chain</var> that
-never reaches a member of <var>recognizedIssuers</var> is still returned, and
-Section [[[#recognition-validation]]] rejects it.
+        <p class="note" title="Discovery does not stop at a recognized issuer">
+This algorithm does not stop when it reaches an [=issuer=] that the
+[=verifier=] recognizes. Stopping there would skip any limits that a
+recognizer above that [=issuer=] set. The algorithm returns the whole chain, up
+to the top of the recognition hierarchy. Section [[[#recognition-validation]]]
+then confirms that the [=issuer=] at the top is one that the [=verifier=]
+recognizes, and runs every [=credential validator=] in the chain.
         </p>
 
         <p class="note" title="Discovery does not check intermediate constraints">
@@ -1545,12 +1544,8 @@ Let <var>issuer</var> be the value of the `issuer` property of
 <var>current</var>, and let <var>issuerId</var> be its identifier.
           </li>
           <li>
-If <var>issuerId</var> is a member of <var>recognizedIssuers</var>, a candidate
-anchor has been reached, so return <var>chain</var>.
-          </li>
-          <li>
-If <var>issuer</var> does not contain a `recognizedIn` property, the recognition
-hierarchy cannot be traversed any further, so return <var>chain</var>.
+If <var>issuer</var> does not contain a `recognizedIn` property, the top of the
+recognition hierarchy has been reached, so return <var>chain</var>.
           </li>
           <li>
 Let <var>listReference</var> be the value of the `recognizedIn` property and let
@@ -1567,18 +1562,24 @@ identifying <var>listId</var>. If <var>maxDuration</var> is exceeded before
 <var>maxDuration</var> and <var>listId</var>.
           </li>
           <li>
-Append <var>list</var> to <var>chain</var>, set <var>current</var> to
-<var>list</var>, and return to step 2 to evaluate the [=issuer=] of the list.
+Append <var>list</var> to <var>chain</var>. If the identifier of the [=issuer=]
+of <var>list</var> is equal to the identifier of the [=issuer=] of an earlier
+[=verifiable credential=] in <var>chain</var>, the `recognizedIn` references
+form a cycle, so return <var>chain</var>. Section
+[[[#recognition-validation]]] rejects a chain that contains a cycle.
+          </li>
+          <li>
+Set <var>current</var> to <var>list</var>, and return to step 2 to evaluate
+the [=issuer=] of the list.
           </li>
         </ol>
 
         <p>
 The example below shows a diploma [=verifiable credential=] issued by a state
 university whose own `issuer` object carries a `recognizedIn` property. A
-[=verifier=] that does not directly recognize the state university can follow
-that `recognizedIn` reference to the state's list of recognized universities,
-issued by the state department of education, to determine whether the state
-university is itself a [=recognized entity=].
+[=verifier=] follows that `recognizedIn` reference to the state's list of
+recognized universities, issued by the state department of education, to
+determine whether the state university is itself a [=recognized entity=].
         </p>
 
         <pre class="example" title="A diploma verifiable credential that supports credential-based discovery">
@@ -1622,17 +1623,15 @@ university is itself a [=recognized entity=].
 
         <p>
 In this example, a [=verifier=] evaluating the diploma issued by
-`did:web:university.example` inspects the credential's `issuer` object. If the
-[=verifier=] already recognizes `did:web:university.example`, discovery
-succeeds. If not, the [=verifier=] follows the `recognizedIn` reference on the
-`issuer` object to
-`https://education.state.example/lists/recognized-universities.json` and checks
-whether that [=recognized entity credential=] lists Example State University as
-a [=recognized entity=]. If the [=verifier=] recognizes the state department of
-education that issued that list, discovery succeeds; otherwise, the [=verifier=]
-continues up the recognition hierarchy via the list's own `issuer` object until
-it reaches an [=issuer=] it recognizes, thereby completing the recognition
-chain.
+`did:web:university.example` follows the `recognizedIn` reference on the
+credential's `issuer` object to
+`https://education.state.example/lists/recognized-universities.json`. It then
+follows the `recognizedIn` reference on that list's own `issuer` object, if
+there is one, and repeats until it reaches the top of the recognition
+hierarchy. It does this even if it already recognizes the university or the
+state department of education. [=Recognition validation=] then confirms that
+each list names the [=issuer=] below it as a [=recognized entity=], and that
+the [=issuer=] at the top of the chain is one the [=verifier=] recognizes.
         </p>
       </section>
 
@@ -1641,11 +1640,11 @@ chain.
 
         <p>
 <dfn class="export">Identifier-based discovery</dfn> is the process by which a
-[=verifier=] that receives a [=verifiable credential=] from an unknown
-[=issuer=] starts from the [=issuer=]'s identifier, resolves that identifier to
-a [=controlled identifier document=], and uses a service declared in that
-document to retrieve a [=verifiable presentation=] that might contain a
-[=recognized entity credential=] recognizing the [=issuer=]. Whereas
+[=verifier=] that receives a [=verifiable credential=] starts from the
+[=issuer=]'s identifier, resolves that identifier to a [=controlled identifier
+document=], and uses a service declared in that document to retrieve a
+[=verifiable presentation=] that might contain a [=recognized entity
+credential=] recognizing the [=issuer=]. Whereas
 [=credential-based discovery=] relies on a `recognizedIn` reference being
 present on the `issuer` object, identifier-based discovery makes no such
 assumption; it instead obtains recognition information by dereferencing the
@@ -1669,18 +1668,20 @@ which the [=issuer=] appears as a [=recognized entity=].
 
         <p>
 A [=verifier=] that obtains a [=recognized entity credential=] this way
-processes it exactly as in [=credential-based discovery=]. If the [=verifier=]
-recognizes the [=issuer=] of that [=recognized entity credential=], discovery
-succeeds. If it does not, and the [=recognized entity credential=] carries a
-`recognizedIn` property on its own `issuer` object, the [=verifier=] MAY
-continue with [=credential-based discovery=] to traverse the recognition
-hierarchy until it reaches an [=issuer=] it recognizes.
+continues up the recognition hierarchy from that credential. If the
+[=recognized entity credential=] carries a `recognizedIn` property on its own
+`issuer` object, the [=verifier=] continues with [=credential-based
+discovery=]. Otherwise, it performs [=identifier-based discovery=] on the
+identifier of that credential's [=issuer=]. When neither finds a [=recognized
+entity credential=] one level up, the top of the hierarchy has been reached.
+The [=verifier=] does not stop at an [=issuer=] it recognizes.
         </p>
 
       <p>
 The diagram below shows the [=identifier-based discovery=] process from the
 [=verifier=]'s perspective. The same steps repeat at each level of the
-hierarchy until a recognition anchor that the [=verifier=] recognizes is reached.
+hierarchy until no [=recognized entity credential=] is found one level up.
+[=Recognition validation=] then checks the resulting chain.
       </p>
 
       <figure>
@@ -1688,34 +1689,32 @@ hierarchy until a recognition anchor that the [=verifier=] recognizes is reached
 %%{init: {"flowchart": {"wrappingWidth": 500}}}%%
 flowchart TD
     VC["Verifiable Credential\n(any type)"]
-    Q1{{"Issuer DID\nrecognized?"}}
     DID["Issuer DID Document"]
     WS{{"WhoisService\nendpoint found?"}}
     VP["Verifiable Presentation\nat WhoisService endpoint"]
+    Q1{{"RecognizedEntityCredential\nfor the issuer found?"}}
     RecognizedEntityCredential["RecognizedEntityCredential\nfor the issuer"]
-    Q2{{"Issuer of RecognizedEntityCredential\nrecognized?"}}
-    SUCCESS(["Discovery succeeded"])
-    FAIL(["Discovery failed"])
+    TOP(["Top of hierarchy reached"])
+    VALIDATE(["Recognition validation\non the whole chain"])
 
-    VC --> Q1
-    Q1 -->|"yes"| SUCCESS
-    Q1 -->|"no"| DID
+    VC --> DID
     DID --> WS
-    WS -->|"no"| FAIL
+    WS -->|"no"| TOP
     WS -->|"yes"| VP
-    VP --> RecognizedEntityCredential
-    RecognizedEntityCredential --> Q2
-    Q2 -->|"yes"| SUCCESS
-    Q2 -->|"no, repeat"| DID
+    VP --> Q1
+    Q1 -->|"no"| TOP
+    Q1 -->|"yes"| RecognizedEntityCredential
+    RecognizedEntityCredential -->|"repeat for its issuer"| DID
+    TOP --> VALIDATE
 
     style VC fill:#b6d9b0,color:#000
     style RecognizedEntityCredential fill:#b6d9b0,color:#000
     style DID fill:#fef3a0,color:#000
     style VP fill:#fef3a0,color:#000
+    style WS fill:#eee,color:#000
     style Q1 fill:#eee,color:#000
-    style Q2 fill:#eee,color:#000
-    style SUCCESS fill:#005a9c,color:#fff
-    style FAIL fill:#c0392b,color:#fff
+    style TOP fill:#eee,color:#000
+    style VALIDATE fill:#005a9c,color:#fff
           </pre>
           <figcaption>
             Identifier-based discovery from the verifier's perspective
@@ -1724,19 +1723,21 @@ flowchart TD
 
         <p>
 To perform [=identifier-based discovery=] on a [=verifiable credential=]
-(<var>credential</var>) against a configured set of recognized [=issuers=]
-(<var>recognizedIssuers</var>), within a time budget
-(<var>maxDuration</var>), a [=verifier=] runs the following algorithm. The
+(<var>credential</var>), within a time budget (<var>maxDuration</var>), and
+with an optional set of [=issuer=] identifiers already visited
+(<var>visited</var>), a [=verifier=] runs the following algorithm. The
 algorithm returns a list of candidate chains, where each chain is a list of
 [=verifiable credentials=] beginning with <var>credential</var>. The
 [=verifier=] then runs the algorithm in Section [[[#recognition-validation]]]
 on the returned chains, which describes how to select among their results.
+The algorithm is executed one level up the hierarchy, so
+<var>visited</var> is empty when a [=verifier=] first runs the algorithm.
         </p>
 
         <p>
 This algorithm runs within the time budget described in Section
 [[[#algorithms]]]. The budget includes any nested [=credential-based
-discovery=].
+discovery=] and any nested [=identifier-based discovery=].
         </p>
 
         <p class="note" title="Budget exhaustion depends on conditions and order">
@@ -1768,6 +1769,19 @@ Let <var>issuer</var> be the value of the `issuer` property of
 <var>credential</var>, and let <var>issuerId</var> be its identifier.
           </li>
           <li>
+If <var>issuerId</var> is a member of <var>visited</var>, the [=issuers=] form
+a cycle. Append a chain consisting of <var>credential</var> alone to
+<var>chains</var> and return <var>chains</var>. Section
+[[[#recognition-validation]]] rejects the resulting chain, because the same
+[=issuer=] appears in it twice.
+          </li>
+          <li>
+Add <var>issuerId</var> to <var>visited</var>. Let <var>maxDepth</var> be the
+maximum recognition chain depth the [=verifier=] is configured to traverse. If
+the size of <var>visited</var> exceeds <var>maxDepth</var>, raise a
+`LIMIT_EXCEEDED_ERROR`.
+          </li>
+          <li>
 Resolve or dereference <var>issuerId</var> to obtain a controlled identifier
 document, <var>idDocument</var>. Apply the [=retrieval policy=] to any
 retrieval that resolution performs. If <var>issuerId</var> cannot be resolved,
@@ -1785,8 +1799,9 @@ Let <var>endpoint</var> be the `serviceEndpoint` of <var>service</var> and
 retrieve the [=verifiable presentation=], <var>presentation</var>, published at
 <var>endpoint</var>. The [=issuer=] controls <var>endpoint</var>, and nothing
 has been verified at this point, so apply the [=retrieval policy=] to this
-retrieval. If retrieval fails, or the [=retrieval policy=] blocks it, return
-<var>chains</var>.
+retrieval. If retrieval fails, or the [=retrieval policy=] blocks it, raise a
+`RETRIEVAL_ERROR` identifying <var>endpoint</var>. A failed retrieval does not
+show that the top of the hierarchy has been reached.
           </li>
           <li>
 Verify the proof on <var>presentation</var> and confirm that it is bound to
@@ -1800,18 +1815,34 @@ Let <var>candidates</var> be the [=recognized entity credentials=] contained in
 empty, return <var>chains</var>.
           </li>
           <li>
-For each <var>list</var> in <var>candidates</var>, do the following. If the
-[=issuer=] of <var>list</var> is a member of <var>recognizedIssuers</var>,
-append the chain consisting of <var>credential</var> followed by
-<var>list</var> to <var>chains</var>. Otherwise, if the `issuer` object of
-<var>list</var> contains a `recognizedIn` property, perform
-[=credential-based discovery=] on <var>list</var> against
-<var>recognizedIssuers</var> within the time that remains of
-<var>maxDuration</var>, and append the chain consisting of
-<var>credential</var> followed by the elements of the returned chain to
-<var>chains</var>. If the elapsed time since this algorithm started exceeds
+For each <var>list</var> in <var>candidates</var>, do the following.
+            <ol class="algorithm">
+              <li>
+If the `issuer` object of <var>list</var> contains a `recognizedIn` property,
+perform [=credential-based discovery=] on <var>list</var> within the time that
+remains of <var>maxDuration</var>, and let <var>upper</var> be a list
+containing the returned chain.
+              </li>
+              <li>
+Otherwise, perform [=identifier-based discovery=] on <var>list</var> within
+the time that remains of <var>maxDuration</var>, passing a copy of
+<var>visited</var>, and let <var>upper</var> be the returned chains. If
+<var>upper</var> is empty, no [=recognized entity credential=] was found one
+level up, so the [=issuer=] of <var>list</var> is the top of the hierarchy.
+Let <var>upper</var> be a list containing one chain, which consists of
+<var>list</var> alone.
+              </li>
+              <li>
+For each chain in <var>upper</var>, append the chain consisting of
+<var>credential</var> followed by the elements of that chain to
+<var>chains</var>.
+              </li>
+              <li>
+If the elapsed time since this algorithm started exceeds
 <var>maxDuration</var>, raise a `LIMIT_EXCEEDED_ERROR` identifying
 <var>maxDuration</var> and the [=URL=] being retrieved, if any.
+              </li>
+            </ol>
           </li>
           <li>
 Return <var>chains</var>.
@@ -1820,11 +1851,10 @@ Return <var>chains</var>.
 
         <p>
 The example below shows a controlled identifier document for the [=issuer=]
-`did:web:university.example` that declares a `WhoisService`. A [=verifier=] that
-does not directly recognize the university resolves this document, retrieves the
-[=verifiable presentation=] published at the service endpoint, and inspects the
-[=recognized entity credentials=] it contains to determine whether the
-university is recognized.
+`did:web:university.example` that declares a `WhoisService`. A [=verifier=]
+resolves this document, retrieves the [=verifiable presentation=] published at
+the service endpoint, and inspects the [=recognized entity credentials=] it
+contains to determine whether the university is recognized.
         </p>
 
         <pre class="example" title="A controlled identifier document that supports identifier-based discovery">
@@ -1852,14 +1882,16 @@ The [=verifiable presentation=] retrieved from the `serviceEndpoint` is signed
 by `did:web:university.example` and contains a [=recognized entity credential=],
 as shown below, issued by the state department of education that lists the
 university as a [=recognized entity=] recognized to `issue` credentials
-conforming to a computer science bachelor's degree schema. If the [=verifier=]
-recognizes `did:web:education.state.example`, the [=issuer=] is recognized;
-otherwise, the [=verifier=] establishes recognition through
-[=credential-based discovery=] using the `recognizedIn` reference on that
-credential's `issuer` object. Once recognition is established, the [=verifier=]
-additionally determines whether the university is recognized to perform the
-intended `issue` action and whether the diploma conforms to the schema named by
-that [=recognized action=]'s `credentialValidator`.
+conforming to a computer science bachelor's degree schema. The [=verifier=]
+then continues up the hierarchy from that credential. Its `issuer` object
+carries no `recognizedIn` property, so the [=verifier=] performs
+[=identifier-based discovery=] on `did:web:education.state.example`. If that
+finds no [=recognized entity credential=], the state department of education
+is the top of the chain. [=Recognition validation=] then confirms that
+`did:web:education.state.example` is an [=issuer=] the [=verifier=]
+recognizes. It also determines whether the university is recognized to
+perform the intended `issue` action and whether the diploma conforms to the
+schema named by that [=recognized action=]'s `credentialValidator`.
         </p>
 
         <pre class="example" title="A verifiable presentation published at the whois service endpoint">
@@ -2040,6 +2072,13 @@ the identifier of the [=issuer=] of <var>subject</var>. If it does not, the two
 [=verifiable credentials=] are unrelated, so return <var>result</var>.
           </li>
           <li>
+If the `issuer` object of the final [=verifiable credential=] in
+<var>chain</var> contains a `recognizedIn` property, the chain stops short of
+the top of the recognition hierarchy, so return <var>result</var>. A chain
+that stops short might skip limits set by a recognizer above its final
+[=issuer=].
+          </li>
+          <li>
 Confirm that the [=issuer=] of the final [=verifiable credential=] in
 <var>chain</var> is a member of <var>recognizedIssuers</var>. If it is not, the
 chain does not terminate at an anchor that the [=verifier=] recognizes, so
@@ -2126,9 +2165,10 @@ intermediate credential, every [=recognized action=] that is valid at the
 evaluation time has to pass, so adding another action cannot bypass a limit.
 A validator meant for one kind of credential therefore needs to accept the
 kinds of credential it does not limit. A [=recognized action=] with no
-`credentialValidator` sets no limit of its own. Limits set
-above the anchor that the [=verifier=] recognizes are not checked, because the
-chain ends at that anchor.
+`credentialValidator` sets no limit of its own. The chain always reaches the
+top of the recognition hierarchy, so every limit set along it is checked. A
+[=verifier=] that also recognizes an [=issuer=] in the middle of the chain
+still checks the limits set above that [=issuer=].
         </p>
 
         <p class="note" title="Recognition and action recognition are distinct outcomes">
@@ -3387,20 +3427,20 @@ previous example.
       <p>
 A [=verifier=] receiving the key credential — for example, an online
 marketplace evaluating a product listing — processes the chain bottom-up using
-[=credential-based discovery=]. If the [=verifier=] does not directly
-recognize `did:web:healthytots.example`, it follows the `recognizedIn`
+[=credential-based discovery=]. It follows the `recognizedIn`
 reference on the key credential's `issuer` object, verifies the proof on the
 GS1 Utopia credential, and confirms that Healthy Tots appears there as a
 [=recognized entity=]. It also confirms, via the `recognizedTo` property, that
 Healthy Tots is recognized to `issue` and that the key credential conforms to
 the schema referenced by `credentialValidator` — the schema-level counterpart of
 GS1's rule that an identification key be properly based on the licensed GS1
-Company Prefix. If the [=verifier=] does not recognize GS1 Utopia either, it
-repeats the process one level up, following the `recognizedIn` reference on
-the GS1 Utopia credential's `issuer` object to the GS1 Global Office
-credential. Because the GS1 Global Office is a well-known recognition anchor,
-discovery terminates there, completing a recognition chain from a single trade
-item to the root of the GS1 federation. A [=holder=], such as the product's
+Company Prefix. It then repeats the process one level up, following the
+`recognizedIn` reference on the GS1 Utopia credential's `issuer` object to the
+GS1 Global Office credential. The `issuer` object of that credential carries no
+`recognizedIn` property, so discovery ends there, completing a recognition
+chain from a single trade item to the root of the GS1 federation. The
+[=verifier=] follows the chain to the GS1 Global Office even if it recognizes
+Healthy Tots or GS1 Utopia directly. A [=holder=], such as the product's
 distributor, might staple all three credentials into a single presentation so
 that the [=verifier=] does not need to fetch any of them.
       </p>
@@ -3417,9 +3457,10 @@ so that check passes. Next, the key credential is checked against the
 Utopia recognized a company as the licensee of `9616000`, the chain would be
 rejected at the first check, before any validator declared by GS1 Utopia runs,
 even though every proof verifies and every `recognizedIn` reference
-resolves. A [=verifier=] that recognizes
-GS1 Utopia directly ends the chain there and does not evaluate the GS1 Global
-Office's constraint.
+resolves. A [=verifier=] that also recognizes GS1 Utopia directly still
+follows the chain to the GS1 Global Office, so this check still runs. The
+chain is accepted only if the GS1 Global Office is one of the [=issuers=] that
+the [=verifier=] recognizes.
       </p>
 
       </section>
@@ -3801,17 +3842,20 @@ evaluate the `registration` property.
       </p>
 
       <p>
-If the [=verifier=] does not directly recognize the Utopian Business Register,
-it performs [=identifier-based discovery=] on the Utopian Business Register's
-DID in turn. The [=verifier=] resolves
-`did:web:register.business.utopia.example`, locates its `WhoisService`
-endpoint, and retrieves the verifiable presentation published there. That
-presentation, signed by the Utopian Business Register's DID, contains the
-`RecognizedEntityCredential` issued by GRID in which the Utopian Business
-Register appears as a [=recognized entity=]. Because GRID is a well-known
-recognition anchor operated by the United Nations, discovery terminates there,
-completing a recognition chain from the commercial invoice to the root of the
-global trade identity infrastructure.
+The `issuer` object of the Utopian Business Register's credential carries no
+`recognizedIn` property, so the [=verifier=] performs [=identifier-based
+discovery=] on the Utopian Business Register's DID in turn. It does this even
+if it recognizes the Utopian Business Register directly. The [=verifier=]
+resolves `did:web:register.business.utopia.example`, locates its
+`WhoisService` endpoint, and retrieves the verifiable presentation published
+there. That presentation, signed by the Utopian Business Register's DID,
+contains the `RecognizedEntityCredential` issued by GRID in which the Utopian
+Business Register appears as a [=recognized entity=]. GRID's own DID document
+declares no `WhoisService`, so discovery ends there, completing a recognition
+chain from the commercial invoice to the root of the global trade identity
+infrastructure. GRID is a well-known recognition anchor operated by the United
+Nations, so [=recognition validation=] accepts the chain when the [=verifier=]
+recognizes GRID's DID.
       </p>
 
       <p class="note"
@@ -4653,9 +4697,10 @@ The [=verifiable credentials=] it intends to present.
           </li>
           <li>
 The [=recognized entity credential=] issued to it by the authority that
-recognizes it, and any further [=recognized entity credentials=] needed to
-reach a recognition anchor that [=verifiers=] widely accept, as described in Section
-[[[#credential-based-discovery]]].
+recognizes it, and every further [=recognized entity credential=] up to the
+top of the recognition hierarchy, as described in Section
+[[[#credential-based-discovery]]]. [=Recognition validation=] rejects a chain
+that stops short of the top.
           </li>
         </ul>
 
