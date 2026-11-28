@@ -4753,16 +4753,16 @@ as a SKOS concept scheme, also with permanent URLs.
 Participation in the CIPM MRA does not cover any calibration certificate by
 itself. A calibration certificate is covered only if it falls within one of
 the issuing institute's published CMCs, and institutes are recommended to cite
-the CMC identifier in each certificate. Recognition in this ecosystem is
-therefore a matter of scope rather than of action: the question a [=verifier=]
-asks is whether the CMC cited by a certificate is one that the KCDB lists for
-the institute that issued it.
+the CMC identifier in each certificate. The question a [=verifier=] asks is
+therefore whether the CMC cited by a certificate is one that the KCDB lists for
+the institute that issued it. A [=JavaScript credential validator=] is used to 
+perform that check since it has access to the entire recognition chain.
         </p>
 
 <figure>
   <pre class="diagram mermaid" style="max-width:40%">
 flowchart TD
-    BIPM["BIPM KCDB\n(trust anchor)"]
+    BIPM["BIPM KCDB\n(recognition anchor)"]
     NMI["METAS\nnational metrology institute"]
 
     REC["RecognizedEntityCredential\nsubject: METAS"]
@@ -4790,9 +4790,10 @@ business register in Section [[[#un-grid-cross-border-trade-example]]]:
 `registeredId` holds the KCDB institute code, `idScheme` identifies the KCDB
 list of participating institutes, and `registrationScopeList` lists the
 versioned CMC identifiers and the KCDB service category that the registration
-covers. The credential carries no `recognizedTo` property, because the
-recognition does not concern any particular action. The DIDs in these examples
-are illustrative.
+covers. The `recognizedTo` property recognizes METAS to `issue` calibration
+certificates. Its `credentialValidator` is a [=JavaScript credential
+validator=] that checks each certificate against the CMCs listed in the
+`registration`. The DIDs in these examples are illustrative.
         </p>
 
         <pre class="example nohighlight"
@@ -4805,7 +4806,7 @@ are illustrative.
     <span class="comment">// highlighted text is from the UNTP vocabulary</span>
     <span class="highlight">"https://vocabulary.uncefact.org/untp/v2"</span>
   ],
-  "id": "https://kcdb.bipm.example/credentials/institutes/METAS",
+  "id": "https://kcdb.bipm.example/credentials/institutes/METAS/EM-2026-03",
   "type": [
     "VerifiableCredential",
     "RecognizedEntityCredential"
@@ -4838,6 +4839,17 @@ are illustrative.
         "https://si-digital-framework.org/kcdb-cmc/EURAMET-EM-CH-00000GFB-6",
         "https://si-digital-framework.org/kcdb-sc/EM/DC-2.1"
       ]</span>
+    },
+    "recognizedTo": {
+      "type": "RecognizedAction",
+      "action": "issue",
+      "recognizedBy": "did:web:bipm.example",
+      "credentialValidator": {
+        "id": "https://kcdb.bipm.example/validators/cmc-scope.js",
+        "type": "CredentialValidator",
+        "mediaType": "text/javascript",
+        "digestMultibase": "uEiAm4Qz8Rk2LwVn7XsTpYdC3hJ9fB6gNoKe1UrMcZ5aWtS"
+      }
     }
   }],
   "proof": {
@@ -4855,9 +4867,9 @@ are illustrative.
 In the next example, METAS issues a calibration certificate as a
 [=verifiable credential=]. The certificate cites the CMC identifier under which
 the calibration was performed, including its version. The `issuer` object
-carries a `recognizedIn` property referencing the BIPM credential from the
-previous example. The properties of the calibration certificate are
-illustrative.
+carries a `recognizedIn` property. It references the BIPM credential from the
+previous example, which lists the cited CMC version. The properties of the
+calibration certificate are illustrative.
         </p>
 
         <pre class="example nohighlight"
@@ -4868,7 +4880,7 @@ illustrative.
     "https://www.w3.org/ns/credentials/v2",
     "https://www.w3.org/ns/credentials/recognized-entities/v1",
     <span class="comment">// highlighted text is specific to the metrology ecosystem</span>
-    "https://www.w3.org/ns/credentials/examples/v2"
+    <span class="highlight">"https://www.w3.org/ns/credentials/examples/v2"</span>
   ],
   "type": [
     "VerifiableCredential",
@@ -4878,9 +4890,9 @@ illustrative.
     "id": "did:web:metas.example",
     "name": "METAS",
     "recognizedIn": {
-      "id": "https://kcdb.bipm.example/credentials/institutes/METAS",
+      "id": "https://kcdb.bipm.example/credentials/institutes/METAS/EM-2026-03",
       "type": "RecognizedEntityCredential",
-      "name": "KCDB participating institutes"
+      "name": "KCDB recognition of METAS for electricity and magnetism CMCs"
     }
   },
   "validFrom": "2026-06-12T00:00:00Z",
@@ -4908,40 +4920,121 @@ illustrative.
         </pre>
 
         <p>
+The example below shows the [=validator code=] that the BIPM credential
+references. It finds the [=recognized entity=] in `chain[0]` whose `id` is the
+[=issuer=] of the certificate. It then compares the certificate's
+`calibrationAndMeasurementCapability` value with the values of
+`registrationScopeList` in that entity's `registration`. It uses simple string
+comparison.
+        </p>
+
+        <pre class="example"
+          title="Validator code that checks a cited CMC against the recognition chain">
+/**
+ * Checks that the CMC cited by a calibration certificate is one that the
+ * KCDB lists for the institute that issued the certificate.
+ *
+ * @param {object} credential - The calibration certificate being validated.
+ * @param {object} options - The validation options.
+ * @param {Array&lt;object&gt;} options.chain - The rest of the recognition
+ *   chain; `chain[0]` recognizes the issuer of `credential`.
+ * @param {string} options.action - The action being evaluated.
+ * @param {string} options.evaluationDateTime - The evaluation time.
+ *
+ * @returns {{valid: boolean, errors: Array&lt;object&gt;,
+ *   warnings: Array&lt;object&gt;}} The validation result.
+ */
+export default function validate(credential, options) {
+  const errors = [];
+  const warnings = [];
+
+  // throw on any option this validator does not recognize
+  const knownOptions = new Set(['chain', 'action', 'evaluationDateTime']);
+  for(const name of Object.keys(options)) {
+    if(!knownOptions.has(name)) {
+      const error = new Error(`Unrecognized option "${name}".`);
+      error.type =
+        'https://www.w3.org/TR/vc-data-model#UNRECOGNIZED_OPTION_ERROR';
+      throw error;
+    }
+  }
+
+  // the list of CMCs is read from the recognition chain, so it is required
+  const {chain} = options;
+  if(!Array.isArray(chain)) {
+    errors.push({
+      type: 'https://kcdb.bipm.example/validators#MISSING_CHAIN',
+      title: 'Missing recognition chain',
+      detail: 'This validator requires the recognition chain.'
+    });
+    return {valid: false, errors, warnings};
+  }
+
+  // find the registration of the certificate's issuer in `chain[0]`
+  const {issuer} = credential;
+  const issuerId = typeof issuer === 'string' ? issuer : issuer?.id;
+  const entity = [].concat(chain[0].credentialSubject)
+    .find(subject =&gt; subject.id === issuerId);
+  const scope = [].concat(entity?.registration ?? [])
+    .flatMap(registration =&gt; registration.registrationScopeList ?? []);
+
+  // compare the cited CMC with the listed CMCs using simple string comparison
+  const cmc = credential.credentialSubject?.calibrationAndMeasurementCapability;
+  if(typeof cmc !== 'string' || !scope.includes(cmc)) {
+    errors.push({
+      type: 'https://kcdb.bipm.example/validators#CMC_NOT_LISTED',
+      title: 'CMC not listed',
+      detail: `CMC ${cmc} is not listed for ${issuerId}.`
+    });
+  }
+
+  return {valid: errors.length === 0, errors, warnings};
+}
+        </pre>
+
+        <p>
 A [=verifier=] receiving the calibration certificate, such as a laboratory
 relying on it for traceability, follows the `recognizedIn` reference on the
-certificate's `issuer` object using [=credential-based discovery=], verifies
-the proof on the BIPM credential, and confirms that METAS appears there as a
-[=recognized entity=]. Because the BIPM is a trust anchor the [=verifier=] has
-configured, [=recognition validation=] returns a <var>recognized</var> value
-of `true`. It returns an <var>actionRecognized</var> value of `false`, because
-the BIPM credential expresses no `recognizedTo` property; in this ecosystem
-that outcome is expected and is not a failure.
+certificate's `issuer` object using [=credential-based discovery=]. It verifies
+the proof on the BIPM credential and confirms that METAS appears there as a
+[=recognized entity=]. The BIPM is a recognition anchor that the [=verifier=]
+has configured, so [=recognition validation=] sets <var>recognized</var> to
+`true`. [=Recognition validation=] then runs the validator code above on the
+certificate for the `issue` action. The certificate cites
+`EURAMET-EM-CH-00000GFB-6`, which the `registration` lists. The validator
+returns a <var>valid</var> value of `true`, so [=recognition validation=] sets
+<var>actionRecognized</var> to `true`.
         </p>
 
         <p>
-The [=verifier=] then applies a rule defined by the CIPM MRA ecosystem: the
-value of `calibrationAndMeasurementCapability` in the certificate is compared,
-using simple string comparison, with the values of
-`registration.registrationScopeList` in the BIPM credential. A match
-establishes which CMC applies. It does not establish that the certificate is
-covered by that CMC, which also requires that the measured values lie within
-the CMC's range and that the stated uncertainties are no smaller than the
-CMC's at those values. The [=verifier=] evaluates those conditions against the
-CMC data published at the CMC's URL; that evaluation is specific to metrology
-and is outside the scope of this specification.
+A match establishes which CMC applies. It does not establish that the
+certificate is covered by that CMC. Coverage also requires that the measured
+values lie within the CMC's range. It also requires that the stated
+uncertainties are no smaller than the CMC's at those values. The [=verifier=]
+evaluates those conditions against the CMC data published at the CMC's URL.
+That evaluation is specific to metrology and is outside the scope of this
+specification.
         </p>
 
         <p>
 Because each CMC identifier includes its version, a certificate is always
 compared with the CMC as it stood when the certificate was issued. CMCs are
-revised more often, and more independently of one another, than an
-institute's participation in the CIPM MRA changes. The BIPM can therefore
-publish an institute's CMCs across several `RecognizedEntityCredential`s for
-the same subject, so that revising one CMC does not require reissuing the
-others. When a CMC is revised, the BIPM ends the validity period of the
-credential that lists the earlier version instead of revoking it, which
+revised more often than an institute's participation in the CIPM MRA changes,
+and each CMC is revised on its own schedule. The BIPM can therefore publish an
+institute's CMCs across several `RecognizedEntityCredential`s for the same
+subject, so that revising one CMC does not require reissuing the others. A
+certificate's `recognizedIn` property references the credential that lists the
+CMC version it cites. When a CMC is revised, the BIPM ends the validity period
+of the credential that lists the earlier version instead of revoking it. This
 records that the earlier version was in force until that date.
+        </p>
+
+        <p>
+A [=verifier=] can check a certificate as of the date it was issued by setting
+<var>evaluationDateTime</var> to that date, as described in Section
+[[[#recognition-validation]]]. For the certificate above, that value is
+`2026-06-12T00:00:00Z`, which is a date and time that falls within the validity
+period of the BIPM credential.
         </p>
 
         <p class="note"
@@ -4950,9 +5043,9 @@ The `RegisteredIdentity` type and the `registeredId`, `registrationCountry`,
 `idScheme`, and `registrationScopeList` properties are defined by UNTP
 vocabulary [[?UNTP-DIA]], as described in Section
 [[[#un-grid-cross-border-trade-example]]]. The
-`CalibrationCertificateCredential` type and the properties of its
-`credentialSubject` are illustrative and are not defined by this
-specification or by the CIPM MRA.
+`CalibrationCertificateCredential` type, the properties of its
+`credentialSubject`, and the validator code are illustrative. They are not
+defined by this specification or by the CIPM MRA.
         </p>
 
       </section>
