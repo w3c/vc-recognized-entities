@@ -1454,6 +1454,29 @@ exhausted, the [=verifier=] stops any unfinished retrieval or validator and
 raises a `LIMIT_EXCEEDED_ERROR`.
       </p>
 
+      <p>
+The discovery algorithms also run within a retrieval limit,
+<var>maxRetrievals</var>. The limit caps how many requests one run of
+discovery sends, however many chains it explores. Every request counts. This
+includes resolving an identifier, retrieving a [=recognized entity credential=]
+or a [=verifiable presentation=], and following a redirect. A [=verifiable
+credential=] taken from <var>providedDocuments</var> and a document the
+[=verifier=] has cached do not count. A discovery algorithm that performs
+another discovery algorithm passes along the retrievals that remain of its own
+limit. If a request would exceed <var>maxRetrievals</var>, the [=verifier=]
+does not make the attempt and raises a `LIMIT_EXCEEDED_ERROR` identifying
+<var>maxRetrievals</var>.
+      </p>
+
+      <p class="note" title="Why discovery needs a retrieval limit">
+A [=verifiable presentation=] at a `WhoisService` endpoint can contain any
+number of [=recognized entity credentials=]. Each one can lead to another
+[=issuer=] whose presentation contains many more. Without a retrieval limit,
+one [=verifiable credential=] can cause thousands of requests before the time
+budget runs out. Each request goes to a host that a potential attacker 
+has chosen.
+      </p>
+
 
       <section>
         <h3>Credential-based Discovery</h3>
@@ -1495,9 +1518,10 @@ and fetch the [=recognized entity credentials=] directly.
 
         <p>
 To perform [=credential-based discovery=] on a [=verifiable credential=]
-(<var>credential</var>), within a time budget (<var>maxDuration</var>),
-and an optional set of [=holder=]-provided
-[=verifiable credentials=] (<var>providedDocuments</var>), a [=verifier=] runs
+(<var>credential</var>), within a time budget (<var>maxDuration</var>) and a
+retrieval limit (<var>maxRetrievals</var>), with an optional set of
+[=holder=]-provided [=verifiable credentials=] (<var>providedDocuments</var>)
+and an optional maximum chain depth (<var>maxDepth</var>), a [=verifier=] runs
 the following algorithm. The algorithm returns a <var>chain</var>, which is a
 list of [=verifiable credentials=] beginning with <var>credential</var>,
 followed by each [=recognized entity credential=] found by following
@@ -1523,10 +1547,13 @@ next to the anchor and works down the chain.
         </p>
 
         <p>
-This algorithm runs within the time budget described in Section
-[[[#algorithms]]]. When [=identifier-based discovery=] performs this
-algorithm, it passes along the time that remains of its own
-<var>maxDuration</var>.
+This algorithm runs within the time budget and the retrieval limit described
+in Section [[[#algorithms]]]. When [=identifier-based discovery=] performs
+this algorithm, it passes along the time that remains of its own
+<var>maxDuration</var> and the retrievals that remain of its own
+<var>maxRetrievals</var>. It also passes a <var>maxDepth</var> that subtracts
+the levels it has already traversed, so the whole chain stays within the
+depth the [=verifier=] is configured to traverse.
         </p>
 
         <ol class="algorithm">
@@ -1535,9 +1562,10 @@ Let <var>current</var> be <var>credential</var> and let <var>chain</var> be a
 list containing <var>credential</var>.
           </li>
           <li>
-Let <var>maxDepth</var> be the maximum recognition chain depth the [=verifier=]
-is configured to traverse. If the length of <var>chain</var> exceeds
-<var>maxDepth</var>, raise a `LIMIT_EXCEEDED_ERROR`.
+If <var>maxDepth</var> was not provided, let <var>maxDepth</var> be the
+maximum recognition chain depth the [=verifier=] is configured to traverse.
+If the length of <var>chain</var> exceeds <var>maxDepth</var>, raise a
+`LIMIT_EXCEEDED_ERROR`.
           </li>
           <li>
 Let <var>issuer</var> be the value of the `issuer` property of
@@ -1555,7 +1583,8 @@ Let <var>listReference</var> be the value of the `recognizedIn` property and let
 Let <var>list</var> be the [=recognized entity credential=] identified by
 <var>listId</var>, obtained from <var>providedDocuments</var> if present and
 sufficiently fresh, or otherwise retrieved from <var>listId</var>. Apply the
-[=retrieval policy=] to that retrieval. If <var>list</var> cannot be obtained,
+[=retrieval policy=] to that retrieval, and count it toward
+<var>maxRetrievals</var>. If <var>list</var> cannot be obtained,
 or the [=retrieval policy=] blocks the retrieval, raise a `RETRIEVAL_ERROR`
 identifying <var>listId</var>. If <var>maxDuration</var> is exceeded before
 <var>list</var> is obtained, raise a `LIMIT_EXCEEDED_ERROR` identifying
@@ -1723,8 +1752,9 @@ flowchart TD
 
         <p>
 To perform [=identifier-based discovery=] on a [=verifiable credential=]
-(<var>credential</var>), within a time budget (<var>maxDuration</var>), and
-with an optional set of [=issuer=] identifiers already visited
+(<var>credential</var>), within a time budget (<var>maxDuration</var>) and a
+retrieval limit (<var>maxRetrievals</var>), and with an optional set of
+[=issuer=] identifiers already visited
 (<var>visited</var>), a [=verifier=] runs the following algorithm. The
 algorithm returns a list of candidate chains, where each chain is a list of
 [=verifiable credentials=] beginning with <var>credential</var>. The
@@ -1735,9 +1765,19 @@ The algorithm is executed one level up the hierarchy, so
         </p>
 
         <p>
-This algorithm runs within the time budget described in Section
-[[[#algorithms]]]. The budget includes any nested [=credential-based
+This algorithm runs within the time budget and the retrieval limit described
+in Section [[[#algorithms]]]. Both include any nested [=credential-based
 discovery=] and any nested [=identifier-based discovery=].
+        </p>
+
+        <p class="note" title="Cached documents for recognition anchors">
+This algorithm resolves the identifier of every [=issuer=] it reaches,
+including the [=issuer=] at the top of the chain, to learn whether a
+`WhoisService` leads further up. If the identifier of a recognition anchor
+cannot be resolved, the algorithm raises a `RETRIEVAL_ERROR`, even though the
+[=verifier=] recognizes that anchor. A [=verifier=] can avoid this by caching
+the [=controlled identifier documents=] of its recognition anchors in advance,
+as described in Section [[[#holder-based-delivery]]].
         </p>
 
         <p class="note" title="Budget exhaustion depends on conditions and order">
@@ -1782,10 +1822,14 @@ the size of <var>visited</var> exceeds <var>maxDepth</var>, raise a
 `LIMIT_EXCEEDED_ERROR`.
           </li>
           <li>
-Resolve or dereference <var>issuerId</var> to obtain a controlled identifier
-document, <var>idDocument</var>. Apply the [=retrieval policy=] to any
-retrieval that resolution performs. If <var>issuerId</var> cannot be resolved,
-or the [=retrieval policy=] blocks the retrieval, raise a `RETRIEVAL_ERROR`
+Obtain a controlled identifier document, <var>idDocument</var>, for
+<var>issuerId</var>. If <var>issuerId</var> identifies a recognition anchor
+whose [=controlled identifier document=] the [=verifier=] has cached, the
+[=verifier=] MAY use the cached document. Otherwise, resolve or dereference
+<var>issuerId</var>. Apply the [=retrieval policy=] to any retrieval that
+resolution performs, and count each retrieval toward
+<var>maxRetrievals</var>. If <var>issuerId</var> cannot be resolved, or the
+[=retrieval policy=] blocks the retrieval, raise a `RETRIEVAL_ERROR`
 identifying <var>issuerId</var>.
           </li>
           <li>
@@ -1799,7 +1843,8 @@ Let <var>endpoint</var> be the `serviceEndpoint` of <var>service</var> and
 retrieve the [=verifiable presentation=], <var>presentation</var>, published at
 <var>endpoint</var>. The [=issuer=] controls <var>endpoint</var>, and nothing
 has been verified at this point, so apply the [=retrieval policy=] to this
-retrieval. If retrieval fails, or the [=retrieval policy=] blocks it, raise a
+retrieval and count it toward <var>maxRetrievals</var>. If retrieval fails,
+or the [=retrieval policy=] blocks it, raise a
 `RETRIEVAL_ERROR` identifying <var>endpoint</var>. A failed retrieval does not
 show that the top of the hierarchy has been reached.
           </li>
@@ -1820,12 +1865,16 @@ For each <var>list</var> in <var>candidates</var>, do the following.
               <li>
 If the `issuer` object of <var>list</var> contains a `recognizedIn` property,
 perform [=credential-based discovery=] on <var>list</var> within the time that
-remains of <var>maxDuration</var>, and let <var>upper</var> be a list
-containing the returned chain.
+remains of <var>maxDuration</var> and the retrievals that remain of
+<var>maxRetrievals</var>. Pass a <var>maxDepth</var> equal to
+<var>maxDepth</var> minus the size of <var>visited</var>, because the chain
+already holds that many [=verifiable credentials=] below <var>list</var>. Let
+<var>upper</var> be a list containing the returned chain.
               </li>
               <li>
 Otherwise, perform [=identifier-based discovery=] on <var>list</var> within
-the time that remains of <var>maxDuration</var>, passing a copy of
+the time that remains of <var>maxDuration</var> and the retrievals that
+remain of <var>maxRetrievals</var>, passing a copy of
 <var>visited</var>, and let <var>upper</var> be the returned chains. If
 <var>upper</var> is empty, no [=recognized entity credential=] was found one
 level up, so the [=issuer=] of <var>list</var> is the top of the hierarchy.
@@ -3022,7 +3071,8 @@ https://www.w3.org/TR/vc-data-model#LIMIT_EXCEEDED_ERROR
           </dt>
           <dd>
 A configured limit was exceeded. This covers the time a [=verifier=] allots
-to an operation and the maximum recognition chain depth it traverses. The
+to an operation, the maximum recognition chain depth it traverses, and the
+number of retrievals one run of discovery can perform. The
 limit that was exceeded SHOULD be identified in the `ProblemDetails` object.
 When a time limit runs out during a retrieval, the [=URL=] being retrieved
 SHOULD be provided as well.
@@ -3824,11 +3874,14 @@ to validate the invoice issuer. The [=verifier=] resolves
 `WhoisService` endpoint, and retrieves the verifiable presentation published
 there. That presentation, signed by ACME's DID, contains the
 `RecognizedEntityCredential` issued by the Utopian Business Register in which
-ACME appears as a [=recognized entity=] recognized to `issue` credentials
-conforming to the UNTP commercial invoice schema. The [=verifier=] confirms
-that the invoice's `issuer.id` matches the `credentialSubject.id` in that
-credential and validates the `credentialValidator` schema constraint against the
-invoice.
+ACME appears as a [=recognized entity=]. The [=verifier=] confirms that the
+invoice's `issuer.id` matches the `credentialSubject.id` in that credential.
+That credential has no `recognizedTo` property. It records that ACME is a
+registered entity, but it does not recognize ACME to perform any particular
+action. [=Recognition validation=] therefore returns a <var>recognized</var>
+value of `true` and an <var>actionRecognized</var> value of `false`. In this
+ecosystem the [=verifier=] relies on the registration check and not solely
+on an action.
       </p>
 
       <p>
@@ -4794,7 +4847,11 @@ such certificates.
     ],
     "issuer": {
       "id": "did:web:processor.utopia.example",
-      "name": "Utopia Valley Food Processing"
+      "name": "Utopia Valley Food Processing",
+      <span class="highlight">"recognizedIn": {
+        "id": "https://food-safety.utopia.example/lists/processors.vc",
+        "type": "RecognizedEntityCredential"
+      }</span>
     },
     "validFrom": "2026-08-01T00:00:00Z",
     "validUntil": "2027-08-01T00:00:00Z",
@@ -4817,6 +4874,7 @@ such certificates.
       "https://www.w3.org/ns/credentials/v2",
       "https://www.w3.org/ns/credentials/examples/v2"
     ],
+    <span class="highlight">"id": "https://food-safety.utopia.example/lists/processors.vc"</span>,
     "type": [
       "VerifiableCredential",
       "RecognizedEntityCredential"
@@ -4873,7 +4931,13 @@ The [=verifier=] evaluates the presentation without any network access. It
 verifies the proof on the [=verifiable presentation=], confirms that the
 `challenge` and `domain` match the ones it issued, and verifies the proof on
 each contained [=verifiable credential=] using its cached key material. It then
-performs [=recognition validation=], as described in Section
+performs [=credential-based discovery=] on the certificate, passing the
+stapled [=recognized entity credential=] as <var>providedDocuments</var>. The
+`recognizedIn` property on the certificate's `issuer` object names that
+credential, so discovery uses the value from the presentation instead of 
+retrieving it. The stapled credential's own `issuer` object has no 
+`recognizedIn` property, so discovery ends there. The [=verifier=] then performs
+[=recognition validation=], as described in Section
 [[[#recognition-validation]]], on the chain consisting of the food safety
 certificate followed by the [=recognized entity credential=]. That process
 confirms that the `issuer` of the certificate,
