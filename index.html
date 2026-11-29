@@ -329,7 +329,7 @@ be referenced and composed into new decentralized ecosystems.
 
       <p>
 This document builds on the [=verifiable credential=] data model to define
-a specific application rather than modifying the [[[VC-DATA-MODEL]]] itself.
+a specific application rather than modifying the [[[VC-DATA-MODEL-2.1]]] itself.
 It uses the linked-data foundation of JSON-LD to add a small number of new
 types and properties alongside existing terms. A `RecognizedEntityCredential`
 is thus an ordinary [=verifiable credential=] — issued, presented, and
@@ -533,8 +533,8 @@ scheme owner, in full conformance with its operating procedures.
         <p>
 An example of such a scheme is GS1, the organization behind many of the world's
 barcodes. A detailed description of its use case is presented in the <a
-href="https://www.w3.org/TR/vc-use-cases/#chain-of-gs1-credentials-to-identify-a-trade-item">Verifiable
-Credentials Use Cases</a> document [[vc-use-cases]].
+href="https://www.w3.org/TR/vc-use-cases/#chain-of-gs1-credentials-to-identify-a-trade-item">Chain
+of GS1 Credentials to Identify a Trade Item</a> section of [[[?VC-USE-CASES]]].
         </p>
       </section>
 
@@ -589,16 +589,16 @@ an [=issuer=].
               <td>
 A URL that identifies the entity in a globally unambiguous way. The value for
 this property is defined in
-<a data-cite="VC-DATA-MODEL#identifiers">Section 4.4: Identifiers</a>
-of the [[[VC-DATA-MODEL]]] specification.
+<a data-cite="VC-DATA-MODEL-2.1#identifiers">Section 4.4: Identifiers</a>
+of the [[[VC-DATA-MODEL-2.1]]] specification.
               </td>
             </tr>
             <tr>
               <td>type</td>
               <td>
 The type of the entity. The value for this property is defined in
-<a data-cite="VC-DATA-MODEL#types">Section 4.5: Types</a>
-of the [[[VC-DATA-MODEL]]] specification. The `type` property MUST be
+<a data-cite="VC-DATA-MODEL-2.1#types">Section 4.5: Types</a>
+of the [[[VC-DATA-MODEL-2.1]]] specification. The `type` property MUST be
 `RecognizedIssuer` if the entity is an [=issuer=] of [=verifiable credentials=].
               </td>
             </tr>
@@ -606,8 +606,8 @@ of the [[[VC-DATA-MODEL]]] specification. The `type` property MUST be
               <td>name</td>
               <td>
 A human-readable name for the entity. The value for this property is defined in
-<a data-cite="VC-DATA-MODEL#names-and-descriptions">Section 4.6: Names and Descriptions</a>
-of the [[[VC-DATA-MODEL]]] specification.
+<a data-cite="VC-DATA-MODEL-2.1#names-and-descriptions">Section 4.6: Names and Descriptions</a>
+of the [[[VC-DATA-MODEL-2.1]]] specification.
               </td>
             </tr>
             <tr>
@@ -615,9 +615,10 @@ of the [[[VC-DATA-MODEL]]] specification.
               <td>
 The official legal name of an organization or entity, as registered with legal
 authorities, which can differ from the commonly used name. The value MUST be
-one or more [=string=]s or [=language value object=]s, as described in
-<a data-cite="VC-DATA-MODEL#language-and-base-direction">Section 11.1: Language
-and Base Direction</a> of the [[[VC-DATA-MODEL]]] specification. An entity that
+one or more [=string=]s or [=language value object=]s. Strings are defined in
+the [[[INFRA]]]. Language value objects are described in
+<a data-cite="VC-DATA-MODEL-2.1#language-and-base-direction">Section 9.1: Language
+and Base Direction</a> of the [[[VC-DATA-MODEL-2.1]]] specification. An entity that
 has an official legal name in more than one language can express each of them by
 providing an array of [=language value objects=].
               </td>
@@ -626,8 +627,8 @@ providing an array of [=language value objects=].
               <td>image</td>
               <td>
 A link to a visual representation of the entity, such as a logo, photograph, or
-icon. The value MUST be a [=URL=], which includes values using the `data:` URL
-scheme as described in [[?RFC2397]].
+icon. The value MUST be a [=URL=], as defined in the [[[URL]]]. This includes
+values that use the `data:` URL scheme, as described in [[[?RFC2397]]].
               </td>
             </tr>
             <tr>
@@ -650,8 +651,8 @@ Each value MUST be a [=URL=].
               <td>
 A human-readable description providing details about the entity. The value for
 this property is defined in
-<a data-cite="VC-DATA-MODEL#names-and-descriptions">Section 4.6: Names and Descriptions</a>
-of the [[[VC-DATA-MODEL]]] specification.
+<a data-cite="VC-DATA-MODEL-2.1#names-and-descriptions">Section 4.6: Names and Descriptions</a>
+of the [[[VC-DATA-MODEL-2.1]]] specification.
               </td>
             </tr>
           </tbody>
@@ -663,8 +664,8 @@ be associated with a cryptographic hash of the resource that the `id`
 identifies, enabling a [=verifier=] to detect whether that resource has changed
 since the [=recognized entity credential=] was issued. The properties used to
 express such a hash are defined in
-<a data-cite="VC-DATA-MODEL#integrity-of-related-resources">Section 5.3:
-Integrity of Related Resources</a> of the [[[VC-DATA-MODEL]]] specification.
+<a data-cite="VC-DATA-MODEL-2.1#integrity-of-related-resources">Section 5.3:
+Integrity of Related Resources</a> of the [[[VC-DATA-MODEL-2.1]]] specification.
         </p>
 
     </section>
@@ -690,8 +691,8 @@ by an [=issuer=] of a `RecognizedEntityCredential` to perform a specific action.
               <td>
 A URL that identifies the entity in a globally unambiguous way. The value for
 this property is defined in
-<a data-cite="VC-DATA-MODEL#identifiers">Section 4.4: Identifiers</a>
-of the [[[VC-DATA-MODEL]]] specification.
+<a data-cite="VC-DATA-MODEL-2.1#identifiers">Section 4.4: Identifiers</a>
+of the [[[VC-DATA-MODEL-2.1]]] specification.
               </td>
             </tr>
             <tr>
@@ -699,8 +700,8 @@ of the [[[VC-DATA-MODEL]]] specification.
               <td>
 The `type` property MUST be `RecognizedEntity`. The value for
 this property is defined in
-<a data-cite="VC-DATA-MODEL#types">Section 4.5: Types</a>
-of the [[[VC-DATA-MODEL]]] specification.
+<a data-cite="VC-DATA-MODEL-2.1#types">Section 4.5: Types</a>
+of the [[[VC-DATA-MODEL-2.1]]] specification.
               </td>
             </tr>
             <tr>
@@ -719,8 +720,8 @@ An object that contains a reference to a document of recognized entities that
 contains this particular [=recognized entity=] as well as the actions it is
 known to perform. The `id` value of the object MUST be a
 [=URL=]. The `type` value of the object MUST conform to the
-<a data-cite="VC-DATA-MODEL#types">type value space</a> defined in
-the [[[VC-DATA-MODEL]]] specification and SHOULD be `ExternalEntityList`
+<a data-cite="VC-DATA-MODEL-2.1#types">type value space</a> defined in
+the [[[VC-DATA-MODEL-2.1]]] specification and SHOULD be `ExternalEntityList`
 or `RecognizedEntityCredential`.
               </td>
             </tr>
@@ -735,7 +736,7 @@ as the identifier the register assigned to the [=recognized entity=] and the
 scope of the `registration`, drawn from vocabularies defined by the ecosystem in
 which the register operates. Section [[[#un-grid-cross-border-trade-example]]]
 demonstrates a `registration` expressed using properties defined by the UNTP
-Digital Identity Anchor [[?UNTP-DIA]]. This property might occur more than once
+[[[?UNTP-DIA]]]. This property might occur more than once
 if the [=recognized entity=] holds more than one `registration` with the
 [=issuer=].
               </td>
@@ -752,13 +753,13 @@ addition to the properties above.
 A `recognizedIn` entry with a `type` property value of <dfn class="export">`ExternalEntityList`</dfn> SHOULD conform
 to a valid entity list specification. The origin of the list URL referenced by the
 `id` property in this case establishes the root of trust for the list.
-Examples of this are the X.509 Certificate Authority List, as specified in [[[RFC5280]]]
-and the European Union ETSI Trust Service List, as specified in [[[ETSI-TRUST-LISTS]]].
+Examples of this are the X.509 Certificate Authority List, as specified in [[[?RFC5280]]]
+and the European Union ETSI Trust Service List, as specified in [[[?ETSI-TRUST-LISTS]]].
 For the `ExternalEntityList` type, [=verifiers=] and [=credential=] consumers need to fetch the
 entity list resource referenced by the `id` property in order to determine the entity list specification
 that the resource complies with, determine if it supports that specification, and process/terminate accordingly.
 A list with a `type` property value of `RecognizedEntityCredential` MUST conform
-to [[[VC-RECOGNIZED-ENTITIES]]].
+to this specification.
         </p>
 
         <p>
@@ -860,7 +861,7 @@ as described in Section [[[#recognition-validation]]].
         <p>
 When a <dfn class="export">recognized entity credential</dfn>
 is published, it MUST be a conforming [=verifiable credential=], as defined in
-[[[VC-DATA-MODEL-2.0]]], that expresses the data model specified in the section
+[[[VC-DATA-MODEL-2.1]]], that expresses the data model specified in the section
 that follows. It describes the format of a [=verifiable credential=] that
 encapsulates the recognized entities.
         </p>
@@ -904,7 +905,7 @@ value.
               <td>
 The [=issuer=] of the [=verifiable credential=] as defined in the Verifiable
 Credentials Data Model specification in
-<a href="https://www.w3.org/TR/vc-data-model-2.0/#issuer">
+<a href="https://www.w3.org/TR/vc-data-model-2.1/#issuer">
 Section 4.7: Issuer</a>. This object, whose type is <dfn class="export">`RecognizedIssuer`</dfn>, MAY also include other properties listed
 in Section [[[#general-properties]]]. This object MAY include a `recognizedIn`
 property, as defined in Section [[[#recognizedentity]]], that references a
@@ -919,8 +920,8 @@ recognition hierarchy until it reaches the top of that hierarchy.
               <td>
 The earliest point in time at which the credential is valid. This property is
 defined in the Verifiable Credentials Data Model specification in
-<a href="https://www.w3.org/TR/vc-data-model-2.0/#validity-period">
-Section 4.6: Validity Period</a>.
+<a href="https://www.w3.org/TR/vc-data-model-2.1/#validity-period">
+Section 4.9: Validity Period</a>.
               </td>
             </tr>
             <tr>
@@ -928,8 +929,8 @@ Section 4.6: Validity Period</a>.
               <td>
 The latest point in time at which the credential is valid. This property is
 defined in the Verifiable Credentials Data Model specification in
-<a href="https://www.w3.org/TR/vc-data-model-2.0/#validity-period">
-Section 4.6: Validity Period</a>.
+<a href="https://www.w3.org/TR/vc-data-model-2.1/#validity-period">
+Section 4.9: Validity Period</a>.
               </td>
             </tr>
             <tr>
@@ -1130,9 +1131,9 @@ for a particular type of [=verifiable credential=].
       </pre>
 
       <p>
-The final example below is used to publish information about an entity that
-publishes a European Union ETSI Trust Service List [[ETSI-TRUST-LISTS]]
-using the generic `ExternalEntityList` type.
+The final example below uses the generic `ExternalEntityList` type to publish
+information about an entity that publishes a European Union ETSI Trust Service
+List, as defined in [[[?ETSI-TRUST-LISTS]]].
       </p>
 
       <pre class="example" title="An entity that publishes information conforming to an EU ETSI Trust Service list">
@@ -1198,7 +1199,7 @@ in Section [[[#credential-validation]]].
               <td>
 The `id` property is REQUIRED. Its value MUST be a [=URL=] that links to the
 file used to validate the [=verifiable credential=]. The value MAY be a
-`data:` URL, as described in [[?RFC2397]], that embeds the file.
+`data:` URL that embeds the file, as described in [[[?RFC2397]]].
               </td>
             </tr>
             <tr>
@@ -1212,8 +1213,8 @@ The `type` property MUST be `CredentialValidator`.
               <td>
 The `mediaType` property is REQUIRED. Its value is the media type of the file
 identified by `id`, as defined in
-<a data-cite="VC-DATA-MODEL#integrity-of-related-resources">Section 5.3:
-Integrity of Related Resources</a> of the [[[VC-DATA-MODEL]]] specification,
+<a data-cite="VC-DATA-MODEL-2.1#integrity-of-related-resources">Section 5.3:
+Integrity of Related Resources</a> of the [[[VC-DATA-MODEL-2.1]]] specification,
 and identifies the kind of [=credential validator=]. This specification
 defines the `application/schema+json`, `text/javascript`, and
 `application/jsonata` media types for [=credential validators=] in the
@@ -1226,8 +1227,8 @@ sections below.
         <p>
 A [=credential validator=] SHOULD provide a cryptographic hash of the file
 identified by `id`, using one of the mechanisms described in
-<a data-cite="VC-DATA-MODEL#integrity-of-related-resources">Section 5.3:
-Integrity of Related Resources</a> of the [[[VC-DATA-MODEL]]] specification.
+<a data-cite="VC-DATA-MODEL-2.1#integrity-of-related-resources">Section 5.3:
+Integrity of Related Resources</a> of the [[[VC-DATA-MODEL-2.1]]] specification.
 A hash binds the [=credential validator=] to one exact version of the file.
 Any change to the file, including a change to whitespace or comments, produces
 a different hash.
@@ -1239,7 +1240,7 @@ a different hash.
           <p>
 A <dfn class="export">JSON Schema credential validator</dfn> is a [=credential
 validator=] whose `mediaType` is `application/schema+json`. Its `id` links to
-a JSON Schema [[JSON-SCHEMA]]. A [=verifier=] evaluates it by validating the
+a JSON Schema, as defined in [[[JSON-SCHEMA]]]. A [=verifier=] evaluates it by validating the
 [=verifiable credential=] against that schema. A [=JSON Schema credential
 validator=] examines only the [=verifiable credential=] being validated.
           </p>
@@ -1327,7 +1328,8 @@ support for this feature, it is likely to be removed from the specification.
           <p>
 A <dfn class="export">JSONata credential validator</dfn> is a [=credential
 validator=] whose `mediaType` is `application/jsonata`. Its `id` links to a
-JSONata expression [[JSONATA]] that produces a JSON Schema [[JSON-SCHEMA]]. A
+JSONata expression, as defined in [[[JSONATA]]]. The expression produces a JSON
+Schema. A
 [=verifier=] evaluates the expression and then validates the [=verifiable
 credential=] against the schema that the expression produced. The expression
 receives the [=verifiable credential=] being validated as its input and the
@@ -1415,9 +1417,9 @@ validated individually. That is: its proof verifies; it is within its validity
 period at the evaluation time described in Section
 [[[#recognition-validation]]]; and its status, if any, has been checked,
 according to
-<a data-cite="VC-DATA-MODEL#verification">Section 7.1: Verification</a> and
-<a data-cite="VC-DATA-MODEL#validation">Appendix A: Validation</a> of the
-[[[VC-DATA-MODEL]]] specification. Those processes apply to any [=verifiable
+<a data-cite="VC-DATA-MODEL-2.1#verification">Section 7.1: Verification</a> and
+<a data-cite="VC-DATA-MODEL-2.1#validation">Appendix C: Validation</a> of the
+[[[VC-DATA-MODEL-2.1]]] specification. Those processes apply to any [=verifiable
 credential=] and are not restated here.
       </p>
 
@@ -2400,7 +2402,8 @@ the `type` to <var>result.errors</var>, set <var>result.valid</var> to
               <li>
 If the `mediaType` is `application/schema+json`, set <var>result.valid</var>
 to `false` if <var>credential</var> does not conform to the JSON Schema
-[[JSON-SCHEMA]] identified by the `id` property of <var>validator</var>.
+identified by the `id` property of <var>validator</var>, as defined in
+[[[JSON-SCHEMA]]].
               </li>
               <li>
 Otherwise, if the `mediaType` is `text/javascript`, let <var>validatorResult</var> be the
@@ -2489,7 +2492,7 @@ to the [=validation host=].
 
           <p>
 The [=validator code=] MUST be an ECMAScript module, as defined in
-[[ECMASCRIPT]], whose default export is a function.
+the [[[ECMASCRIPT]]], whose default export is a function.
           </p>
 
           <p>
@@ -2556,7 +2559,7 @@ To run a [=JavaScript credential validator=] (<var>validator</var>) on a
 containing a
 boolean <var>valid</var>, a list of <var>errors</var>, and a list of
 <var>warnings</var>. Each error and warning is a
-<a data-cite="VC-DATA-MODEL#problem-details">ProblemDetails</a> object.
+<a data-cite="VC-DATA-MODEL-2.1#problem-details">ProblemDetails</a> object.
           </p>
 
           <ol class="algorithm">
@@ -2584,9 +2587,9 @@ identifying <var>codeUrl</var> to <var>result.errors</var> and return
 If <var>validator</var> provides a cryptographic hash of the [=validator
 code=], ensure that the cryptographic hash of <var>code</var> matches the one
 provided by the [=issuer=], as described in
-<a data-cite="VC-DATA-MODEL#integrity-of-related-resources">Section 5.3:
-Integrity of Related Resources</a> of the [[[VC-DATA-MODEL]]] specification.
-If they do not match, append a <a data-cite="VC-DATA-MODEL#CRYPTOGRAPHIC_SECURITY_ERROR">`CRYPTOGRAPHIC_SECURITY_ERROR`</a> identifying
+<a data-cite="VC-DATA-MODEL-2.1#integrity-of-related-resources">Section 5.3:
+Integrity of Related Resources</a> of the [[[VC-DATA-MODEL-2.1]]] specification.
+If they do not match, append a <a data-cite="VC-DATA-MODEL-2.1#CRYPTOGRAPHIC_SECURITY_ERROR">`CRYPTOGRAPHIC_SECURITY_ERROR`</a> identifying
 <var>codeUrl</var> to <var>result.errors</var> and return <var>result</var>.
 No part of <var>code</var> is parsed or run before this check succeeds.
             </li>
@@ -2602,8 +2605,8 @@ append a <a href="#LIMIT_EXCEEDED_ERROR">`LIMIT_EXCEEDED_ERROR`</a> identifying 
 <var>result.errors</var>, and return <var>result</var>.
             </li>
             <li>
-Serialize <var>credential</var> and <var>options</var> to JSON [[RFC8259]] and
-send them into the sandbox. The [=wrapper code=] parses them, loads
+Serialize <var>credential</var> and <var>options</var> to JSON, as defined in
+[[[RFC8259]]]. Send them into the sandbox. The [=wrapper code=] parses them, loads
 <var>code</var> as an ECMAScript module, and calls the module's default export,
 the [=validation function=], with the parsed <var>credential</var> as its first
 argument and the parsed <var>options</var> as its second. If the function returns a
@@ -2706,7 +2709,7 @@ constraints that the [=validator code=] checks, and `false` otherwise.
                       <td>errors</td>
                       <td>
 OPTIONAL. An array of
-<a data-cite="VC-DATA-MODEL#problem-details">ProblemDetails</a> objects, each
+<a data-cite="VC-DATA-MODEL-2.1#problem-details">ProblemDetails</a> objects, each
 describing a constraint that <var>credential</var> does not meet. If `valid`
 is `true`,
 this array MUST be empty or absent.
@@ -2716,7 +2719,7 @@ this array MUST be empty or absent.
                       <td>warnings</td>
                       <td>
 OPTIONAL. An array of
-<a data-cite="VC-DATA-MODEL#problem-details">ProblemDetails</a> objects, each
+<a data-cite="VC-DATA-MODEL-2.1#problem-details">ProblemDetails</a> objects, each
 describing a condition that a [=verifier=] might want to know about but that
 does not cause validation to fail.
                       </td>
@@ -2728,8 +2731,8 @@ does not cause validation to fail.
 
             <p>
 Each item in `errors` and `warnings` MUST conform to
-<a data-cite="VC-DATA-MODEL#problem-details">Section 7.1.4: Problem
-Details</a> of the [[[VC-DATA-MODEL]]] specification. An item that does not
+<a data-cite="VC-DATA-MODEL-2.1#problem-details">Section 7.2: Problem
+Details</a> of the [[[VC-DATA-MODEL-2.1]]] specification. An item that does not
 conform causes the algorithm in Section
 [[[#javascript-validator-processing]]] to fail.
             </p>
@@ -2921,10 +2924,10 @@ cannot be obtained, or the [=retrieval policy=] blocks the retrieval, append a
 If <var>validator</var> provides a cryptographic hash of the expression,
 ensure that the cryptographic hash of <var>expression</var> matches the one
 provided by the [=issuer=], as described in
-<a data-cite="VC-DATA-MODEL#integrity-of-related-resources">Section 5.3:
-Integrity of Related Resources</a> of the [[[VC-DATA-MODEL]]] specification.
+<a data-cite="VC-DATA-MODEL-2.1#integrity-of-related-resources">Section 5.3:
+Integrity of Related Resources</a> of the [[[VC-DATA-MODEL-2.1]]] specification.
 If they do not match, append a
-<a data-cite="VC-DATA-MODEL#CRYPTOGRAPHIC_SECURITY_ERROR">`CRYPTOGRAPHIC_SECURITY_ERROR`</a>
+<a data-cite="VC-DATA-MODEL-2.1#CRYPTOGRAPHIC_SECURITY_ERROR">`CRYPTOGRAPHIC_SECURITY_ERROR`</a>
 identifying <var>expressionUrl</var> to <var>result.errors</var> and return
 <var>result</var>. No part of <var>expression</var> is parsed or evaluated
 before this check succeeds.
@@ -2940,7 +2943,7 @@ the limit that was exceeded to <var>result.errors</var>, and return
 <var>result</var>.
             </li>
             <li>
-Evaluate <var>expression</var> as defined in [[JSONATA]], with
+Evaluate <var>expression</var> as defined in [[[JSONATA]]], with
 <var>credential</var> as the input and <var>options</var> bound to the
 `$options` variable. Register no extension functions and bind no other
 variables.
@@ -2952,14 +2955,14 @@ to <var>result.errors</var> and return <var>result</var>.
             </li>
             <li>
 Let <var>schema</var> be the result of the evaluation. If <var>schema</var> is
-not an object or a boolean, which are the forms a JSON Schema [[JSON-SCHEMA]]
+not an object or a boolean, which are the forms a JSON Schema
 can take, append a
 <a href="#CREDENTIAL_VALIDATION_ERROR">`CREDENTIAL_VALIDATION_ERROR`</a> to
 <var>result.errors</var> and return <var>result</var>.
             </li>
             <li>
 Validate <var>credential</var> against <var>schema</var> as defined in
-[[JSON-SCHEMA]]. Apply the [=retrieval policy=] to any retrieval that this
+[[[JSON-SCHEMA]]]. Apply the [=retrieval policy=] to any retrieval that this
 validation performs. Set <var>result.valid</var> to `true` if
 <var>credential</var> conforms to <var>schema</var>.
             </li>
@@ -3044,14 +3047,14 @@ expression produces the JSON Schema below. The key credential for the GTIN
         <p>
 When an algorithm in this section fails, a [=verifier=] raises an error and
 describes it with a
-<a data-cite="VC-DATA-MODEL#problem-details">ProblemDetails</a> object, as
-defined in the [[[VC-DATA-MODEL]]] specification. The `type` property
+<a data-cite="VC-DATA-MODEL-2.1#problem-details">ProblemDetails</a> object, as
+defined in the [[[VC-DATA-MODEL-2.1]]] specification. The `type` property
 identifies what went wrong. The types below are used by the algorithms in
 this section.
         </p>
 
         <p class="issue">
-The first four types below are not yet defined in the [[[VC-DATA-MODEL]]]
+The first four types below are not yet defined in the [[[VC-DATA-MODEL-2.1]]]
 specification. This specification proposes that they be added to it, so that
 other specifications can use them as well.
         </p>
@@ -3104,7 +3107,7 @@ https://www.w3.org/TR/vc-data-model#CRYPTOGRAPHIC_SECURITY_ERROR
           </dt>
           <dd>
 A proof, or the digest of a resource, failed to verify. This type is already
-defined in the [[[VC-DATA-MODEL]]] specification.
+defined in the [[[VC-DATA-MODEL-2.1]]] specification.
           </dd>
         </dl>
       </section>
@@ -3124,11 +3127,11 @@ to it, is provided in the [[[VC-RECOGNIZED-ENTITIES-THREAT-MODEL]]].
       <p>
 Readers are urged to familiarize themselves with the general security and
 privacy advice provided in the
-<a data-cite="VC-DATA-MODEL#security-considerations">
+<a data-cite="VC-DATA-MODEL-2.1#security-considerations">
 Security Considerations</a> and
-<a data-cite="VC-DATA-MODEL#privacy-considerations">
+<a data-cite="VC-DATA-MODEL-2.1#privacy-considerations">
 Privacy Considerations</a>
-sections of the [[[VC-DATA-MODEL]]] specification before reading this section.
+sections of the [[[VC-DATA-MODEL-2.1]]] specification before reading this section.
 Implementers are expected to apply the general warnings provided in that
 specification to each specific feature provided by this specification.
       </p>
@@ -3261,8 +3264,8 @@ Prefixes, which extend its GS1 Prefix, to its member companies; and each member
 company assigns item references to create GTINs for its trade items. A detailed
 description of this use case is available in the
 <a data-cite="VC-USE-CASES#chain-of-gs1-credentials-to-identify-a-trade-item">
-Chain of GS1 Credentials to Identify a Trade Item</a> section of the
-[[?VC-USE-CASES]] document. An example diagram of this scenario is shown below:
+Chain of GS1 Credentials to Identify a Trade Item</a> section of
+[[[?VC-USE-CASES]]]. An example diagram of this scenario is shown below:
       </p>
 
 <figure>
@@ -3626,7 +3629,7 @@ credential at a `WhoisService` endpoint in its DID document, enabling
 [=identifier-based discovery=] as described in Section
 [[[#identifier-based-discovery]]]. The examples below are illustrative; UNTP's
 production systems use vocabulary defined by the United Nations Transparency
-Protocol [[?UNTP-DIA]].
+Protocol, such as the [[[?UNTP-DIA]]].
       </p>
 
       <p>
@@ -3724,8 +3727,8 @@ Ltd. The credential asserts that the company's corporate registration number,
 `did:web:acme-exports.utopia.example`. Before issuing this credential, the
 Utopian Business Register verified that ACME Exports controls that DID. The
 `registration` property describes the company's entry in the register using
-the properties of a `RegisteredIdentity` from the UNTP Digital Identity Anchor
-[[?UNTP-DIA]]: `registeredId` holds the `registration` number, `idScheme`
+the properties of a `RegisteredIdentity` from the UNTP
+[[[?UNTP-DIA]]]: `registeredId` holds the `registration` number, `idScheme`
 identifies the register that assigned it, `registerType` states that the
 register is a business register, and `registrationScopeList` identifies the
 company's legal form as published by the register.
@@ -3912,8 +3915,8 @@ recognizes GRID's DID.
         title="A credential subject can contain ecosystem-specific information">
 The `RegisteredIdentity` type and the `registeredId`, `idScheme`,
 `registerType`, `registrationScopeList`, and `registrationCountry` properties
-used in the examples above are ecosystem-specific extensions defined by UNTP
-vocabulary [[?UNTP-DIA]]. They carry the registrar-assigned corporate
+used in the examples above are ecosystem-specific extensions defined by the UNTP
+[[[?UNTP-DIA]]] vocabulary. They carry the registrar-assigned corporate
 registration number, the register that assigned it, the kind of register, the
 legal form of the registered entity, and the country of registration. Those
 properties are not defined by this specification; they appear in the examples
@@ -3956,7 +3959,7 @@ to its subject.
 The national business register recognizes the manufacturer. The register is the
 root of this chain: a [=verifier=] trusts its DID directly. The subject's
 `registration` is a UNTP `RegisteredIdentity`, so the credential doubles as a
-Digital Identity Anchor [[?UNTP-DIA]] binding the manufacturer's DID to its
+Digital Identity Anchor binding the manufacturer's DID to its
 commercial register number. Its `id` is the URL of the register entry,
 `registrationScopeList` names the company's legal form, and, because a German
 register number is unique only within one register court, the `idScheme` is
@@ -4125,8 +4128,8 @@ vocabulary, declared as a subclass of this specification's
 vocabulary does not define new ones. It also does not give them an
 `rdfs:domain`: a domain is a global inference rule, and would make every
 resource that uses, for example, `referenceRegulation` — including UNTP's own
-conformity credentials — a `ScopedRecognizedAction`. Instead, a SHACL
-[[?SHACL]] shape states which properties a `ScopedRecognizedAction` is
+conformity credentials — a `ScopedRecognizedAction`. Instead, a
+[[[?SHACL]]] shape states which properties a `ScopedRecognizedAction` is
 expected to carry, without changing what they mean elsewhere. The UNTP IRIs
 are from UNTP's working-draft namespace.
             </p>
@@ -4548,7 +4551,7 @@ credential also states the key its subject signs with. The parent's proof
 then vouches for the child's key, as in an X.509 certificate chain, and the
 [=verifier=] only needs the root keys installed in advance. The identifiers
 stay `did:web`. The `verificationMethod` property on the subject is not
-defined by this specification; it comes from [[?CID]].
+defined by this specification; it comes from [[[?CID]]].
                 </p>
 
                 <pre class="example nohighlight"
@@ -4991,11 +4994,11 @@ Recognized Entity Credential Propagation</a>.
       <h2>Contexts and Vocabularies</h2>
 
       <p>
-The terms needed to use this specification are part of the Verifiable
-Credentials v2.1 context, `https://www.w3.org/ns/credentials/v2.1rc1`
-[[VC-DATA-MODEL-2.1]]. Some applications might want to use these terms with
-the Verifiable Credentials v2.0 context, `https://www.w3.org/ns/credentials/v2`
-[[VC-DATA-MODEL-2.0]]. Those applications can add the
+The terms needed to use this specification are part of the
+`https://www.w3.org/ns/credentials/v2.1rc1` context, which is defined in
+[[[VC-DATA-MODEL-2.1]]]. Some applications might want to use these terms with
+the `https://www.w3.org/ns/credentials/v2` context, which is defined in
+[[[VC-DATA-MODEL-2.0]]]. Those applications can add the
 `https://www.w3.org/ns/credentials/recognized-entities/v1rc1` context after the
 v2.0 context, as shown below.
       </p>
@@ -5053,7 +5056,7 @@ run the following command from a modern Unix command line interface:
         <p>
 Implementers are urged to read Section
 <a data-cite="VC-DATA-MODEL-2.1#base-context">Base Context</a> of
-[[VC-DATA-MODEL-2.1]] for further guidance.
+[[[VC-DATA-MODEL-2.1]]] for further guidance.
         </p>
       </section>
 
@@ -5098,7 +5101,7 @@ following from a modern Unix-like command line interface. Replace
         <p>
 Implementers are urged to read Section
 <a data-cite="VC-DATA-MODEL-2.1#vocabularies">Vocabularies</a> of
-[[VC-DATA-MODEL-2.1]] for further guidance.
+[[[VC-DATA-MODEL-2.1]]] for further guidance.
         </p>
       </section>
     </section>
@@ -5119,7 +5122,7 @@ found in these technologies and is designed to interoperate with them via the
 
         <p>
 The European Telecommunications Standards Institute (ETSI) defines a format
-for Trust Service Lists (TSLs) in [[?ETSI-TRUST-LISTS]], which is used across
+for Trust Service Lists (TSLs) in [[[?ETSI-TRUST-LISTS]]], which is used across
 the European Union to publish lists of trusted service providers — entities
 authorized to issue electronic signatures, seals, timestamps, and other
 trust services under the eIDAS regulation. Each EU member state publishes a
@@ -5169,7 +5172,7 @@ for verifiers to contact a central registry during each interaction.
         <h3>X.509 Certificate Authority Lists</h3>
 
         <p>
-X.509 [[RFC5280]] is a standard for public key infrastructure (PKI) that
+X.509, defined in [[[?RFC5280]]], is a standard for public key infrastructure (PKI) that
 defines the format for certificates and certificate chains. Certificate
 Authorities (CAs) are entities trusted to issue X.509 certificates that bind
 a public key to an identity. Trust in a CA is typically established through
