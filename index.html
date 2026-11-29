@@ -4988,6 +4988,52 @@ Recognized Entity Credential Propagation</a>.
     <section class="appendix">
       <h2>Contexts and Vocabularies</h2>
 
+      <p>
+The terms needed to use this specification are part of the Verifiable
+Credentials v2.1 context, `https://www.w3.org/ns/credentials/v2.1rc1`
+[[VC-DATA-MODEL-2.1]]. Some applications might want to use these terms with
+the Verifiable Credentials v2.0 context, `https://www.w3.org/ns/credentials/v2`
+[[VC-DATA-MODEL-2.0]]. Those applications can add the
+`https://www.w3.org/ns/credentials/recognized-entities/v1rc1` context after the
+v2.0 context, as shown below.
+      </p>
+
+      <pre class="example nohighlight"
+        title="A recognized entity credential that uses the Verifiable Credentials v2.0 context">
+{
+  "@context": [
+    "https://www.w3.org/ns/credentials/v2",
+    <span class="highlight">"https://www.w3.org/ns/credentials/recognized-entities/v1rc1"</span>
+  ],
+  "type": [
+    "VerifiableCredential",
+    "RecognizedEntityCredential"
+  ],
+  "issuer": {
+    "id": "did:web:learning-commission.example",
+    "type": "RecognizedIssuer"
+  },
+  "validFrom": "2025-01-01T00:00:00Z",
+  "validUntil": "2030-01-01T00:00:00Z",
+  "credentialSubject": [{
+    "id": "did:web:university.example",
+    "type": "RecognizedEntity",
+    "name": "Example Tech",
+    "recognizedTo": {
+      "type": "RecognizedAction",
+      "action": "issue",
+      "recognizedBy": "did:web:learning-commission.example",
+      "credentialValidator": {
+        "id": "https://learning-commission.example/credentials/bachelors.json",
+        "type": "CredentialValidator",
+        "mediaType": "application/schema+json",
+        "digestMultibase": "uEiBZl963sknNAHgPyslVv6VztZpfWQoRvW1htfx-UwirFo"
+      }
+    }
+  }]
+}
+      </pre>
+
       <section class="normative">
         <h3>Context</h3>
 
@@ -5001,6 +5047,7 @@ data-hash-format="openssl dgst -sha256" /></code>. To confirm this digest,
 run the following command from a modern Unix command line interface:
 `curl -s https://www.w3.org/ns/credentials/recognized-entities/v1rc1 | openssl dgst -sha256`.
         </p>
+
         <p>
 Implementers are urged to read Section
 <a data-cite="VC-DATA-MODEL-2.1#base-context">Base Context</a> of
