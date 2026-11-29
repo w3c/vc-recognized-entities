@@ -10,6 +10,8 @@
      -->
     <script src="https://www.w3.org/Tools/respec/respec-w3c" class="remove"></script>
     <script class="remove" src="https://cdn.jsdelivr.net/gh/w3c/respec-mermaid@1.3.0/dist/main.js"></script>
+    <script class="remove"
+      src="https://cdn.jsdelivr.net/gh/digitalbazaar/respec-vc@3.5.2/dist/main.js"></script>
     <script src="threat-model/threats/js-yaml.min.js" class="remove"></script>
     <script src="threat-model/threats/threat-model.js" class="remove"></script>
 
@@ -133,6 +135,9 @@
         preProcess: [
           window.respecMermaid.createFigures,
           window.ThreatModel.renderConsiderations
+        ],
+        postProcess: [
+          window.respecVc.createVcExamples
         ],
         otherLinks: [{
           key: "Meetings:",
@@ -1469,7 +1474,7 @@ A [=verifiable presentation=] at a `WhoisService` endpoint can contain any
 number of [=recognized entity credentials=]. Each one can lead to another
 [=issuer=] whose presentation contains many more. Without a retrieval limit,
 one [=verifiable credential=] can cause thousands of requests before the time
-budget runs out. Each request goes to a host that a potential attacker 
+budget runs out. Each request goes to a host that a potential attacker
 has chosen.
       </p>
 
@@ -4918,8 +4923,8 @@ each contained [=verifiable credential=] using its cached key material. It then
 performs [=credential-based discovery=] on the certificate, passing the
 stapled [=recognized entity credential=] as <var>providedDocuments</var>. The
 `recognizedIn` property on the certificate's `issuer` object names that
-credential, so discovery uses the value from the presentation instead of 
-retrieving it. The stapled credential's own `issuer` object has no 
+credential, so discovery uses the value from the presentation instead of
+retrieving it. The stapled credential's own `issuer` object has no
 `recognizedIn` property, so discovery ends there. The [=verifier=] then performs
 [=recognition validation=], as described in Section
 [[[#recognition-validation]]], on the chain consisting of the food safety
@@ -4978,6 +4983,75 @@ Recognized Entity Credential Propagation</a>.
 
       </section>
 
+    </section>
+
+    <section class="appendix">
+      <h2>Contexts and Vocabularies</h2>
+
+      <section class="normative">
+        <h3>Context</h3>
+
+        <p>
+Implementations MUST treat the context value located at
+`https://www.w3.org/ns/credentials/recognized-entities/v1rc1` as already
+retrieved. The following value is the hexadecimal encoded SHA2-256 digest of
+the context file: <code><span class="vc-hash"
+data-hash-url="https://w3c.github.io/vc-recognized-entities/vocab/v1/vocabulary.context.jsonld"
+data-hash-format="openssl dgst -sha256" /></code>. To confirm this digest,
+run the following command from a modern Unix command line interface:
+`curl -s https://www.w3.org/ns/credentials/recognized-entities/v1rc1 | openssl dgst -sha256`.
+        </p>
+        <p>
+Implementers are urged to read Section
+<a data-cite="VC-DATA-MODEL-2.1#base-context">Base Context</a> of
+[[VC-DATA-MODEL-2.1]] for further guidance.
+        </p>
+      </section>
+
+      <section class="normative">
+        <h3>Vocabularies</h3>
+
+        <p>
+Some implementations depend on RDF vocabulary processing. These
+implementations MUST ensure that each vocabulary URL used in the context
+resolves to the file listed below when loading its JSON-LD serialization.
+These JSON-LD serializations are normative. Implementations MAY use other
+serializations of the vocabulary files that are semantically equivalent. Each
+JSON-LD document has a cryptographic hash so that developers can check that
+the content of the file is correct.
+        </p>
+
+        <table class="simple">
+          <thead>
+            <tr>
+              <th>JSON-LD Documents and Hashes</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>
+<strong>URL:</strong> https://www.w3.org/ns/credentials/recognized-entities#<br>
+<strong>Resolved Document:</strong> https://w3c.github.io/vc-recognized-entities/vocab/v1/vocabulary.jsonld<br>
+<strong>SHA2-256 Digest:</strong> <code><span class="vc-hash"
+  data-hash-url="https://w3c.github.io/vc-recognized-entities/vocab/v1/vocabulary.jsonld"
+  data-hash-format="openssl dgst -sha256" /></code>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+
+        <p>
+To confirm the cryptographic digests listed above, run a command like the
+following from a modern Unix-like command line interface. Replace
+`&lt;DOCUMENT_URL>` with the resolved document URL:
+`curl -sL -H "Accept: application/ld+json" &lt;DOCUMENT_URL> | openssl dgst -sha256`
+        </p>
+        <p>
+Implementers are urged to read Section
+<a data-cite="VC-DATA-MODEL-2.1#vocabularies">Vocabularies</a> of
+[[VC-DATA-MODEL-2.1]] for further guidance.
+        </p>
+      </section>
     </section>
 
     <section class="appendix informative">
