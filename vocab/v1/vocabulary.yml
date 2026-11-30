@@ -16,7 +16,7 @@ json_ld:
 vocab:
   id: re
   value: https://www.w3.org/ns/credentials/recognized-entities#
-  context: https://www.w3.org/ns/credentials/recognized-entities/v1
+  context: https://www.w3.org/ns/credentials/recognized-entities/v1rc1
 
 prefix:
   - id: sch
