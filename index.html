@@ -949,6 +949,12 @@ employed in a variety of use cases. The first example below is used to
 publish information about a set of known universities in a particular nation.
       </p>
 
+      <p class="note" role="note">
+        <strong>Warning:</strong> The `v2.1.rc1` URL
+        (<code>https://www.w3.org/ns/credentials/v2.1rc1</code>) is temporary and will
+        be replaced at time of publication.
+      </p>
+
       <pre class="example" title="A set of known universities in a particular nation">
 {
   "@context": [
@@ -996,6 +1002,12 @@ publish information about a set of known universities in a particular nation.
 The following example demonstrates how different languages can be supported
 within a [=recognized entity credential=]:
     </p>
+
+      <p class="note" role="note">
+        <strong>Warning:</strong> The `v2.1.rc1` URL
+        (<code>https://www.w3.org/ns/credentials/v2.1rc1</code>) is temporary and will
+        be replaced at time of publication.
+      </p>
 
       <pre class="example nohighlight" title="A recognized entity credential supporting multiple languages">
 {
@@ -1063,6 +1075,12 @@ within a [=recognized entity credential=]:
       <p>
 The next example is used to publish information about a set of known issuers
 for a particular type of [=verifiable credential=].
+      </p>
+
+      <p class="note" role="note">
+        <strong>Warning:</strong> The `v2.1.rc1` URL
+        (<code>https://www.w3.org/ns/credentials/v2.1rc1</code>) is temporary and will
+        be replaced at time of publication.
       </p>
 
       <pre class="example" title="A set of known issuers for a particular type of credential">
@@ -1134,6 +1152,12 @@ for a particular type of [=verifiable credential=].
 The final example below uses the generic `ExternalEntityList` type to publish
 information about an entity that publishes a European Union ETSI Trust Service
 List, as defined in [[[?ETSI-TRUST-LISTS]]].
+      </p>
+
+      <p class="note" role="note">
+        <strong>Warning:</strong> The `v2.1.rc1` URL
+        (<code>https://www.w3.org/ns/credentials/v2.1rc1</code>) is temporary and will
+        be replaced at time of publication.
       </p>
 
       <pre class="example" title="An entity that publishes information conforming to an EU ETSI Trust Service list">
@@ -1616,6 +1640,12 @@ recognized universities, issued by the state department of education, to
 determine whether the state university is itself a [=recognized entity=].
         </p>
 
+        <p class="note" role="note">
+          <strong>Warning:</strong> The `v2.1.rc1` URL
+          (<code>https://www.w3.org/ns/credentials/v2.1rc1</code>) is temporary and will
+          be replaced at time of publication.
+        </p>
+
         <pre class="example" title="A diploma verifiable credential that supports credential-based discovery">
 {
   "@context": [
@@ -1947,6 +1977,12 @@ is the top of the chain. [=Recognition validation=] then confirms that
 recognizes. It also determines whether the university is recognized to
 perform the intended `issue` action and whether the diploma conforms to the
 schema named by that [=recognized action=]'s `credentialValidator`.
+        </p>
+
+        <p class="note" role="note">
+          <strong>Warning:</strong> The `v2.1.rc1` URL
+          (<code>https://www.w3.org/ns/credentials/v2.1rc1</code>) is temporary and will
+          be replaced at time of publication.
         </p>
 
         <pre class="example" title="A verifiable presentation published at the whois service endpoint">
@@ -3319,6 +3355,12 @@ credential schema specific to GS1 Prefix `950`, which accepts only GS1 Company
 Prefixes that begin with `950`.
       </p>
 
+      <p class="note" role="note">
+        <strong>Warning:</strong> The `v2.1.rc1` URL
+        (<code>https://www.w3.org/ns/credentials/v2.1rc1</code>) is temporary and will
+        be replaced at time of publication.
+      </p>
+
       <pre class="example" title="GS1 Global Office recognizes a GS1 Member Organization">
 {
   "@context": [
@@ -3376,6 +3418,12 @@ that conform to a schema specific to that company prefix. The `issuer` object
 carries a `recognizedIn` property referencing the GS1 Global Office credential
 from the previous example, allowing a [=verifier=] that does not directly
 recognize GS1 Utopia to continue up the hierarchy.
+      </p>
+
+      <p class="note" role="note">
+        <strong>Warning:</strong> The `v2.1.rc1` URL
+        (<code>https://www.w3.org/ns/credentials/v2.1rc1</code>) is temporary and will
+        be replaced at time of publication.
       </p>
 
       <pre class="example" title="A GS1 Member Organization recognizes a member company">
@@ -3439,6 +3487,12 @@ example. As in the diploma example in Section
 [[[#credential-based-discovery]]], the `issuer` object carries a
 `recognizedIn` property referencing the GS1 Utopia credential from the
 previous example.
+      </p>
+
+      <p class="note" role="note">
+        <strong>Warning:</strong> The `v2.1.rc1` URL
+        (<code>https://www.w3.org/ns/credentials/v2.1rc1</code>) is temporary and will
+        be replaced at time of publication.
       </p>
 
       <pre class="example" title="A key credential for a trade item, issued by a member company">
@@ -3641,6 +3695,12 @@ Register to issuing credentials that conform to the UNTP-defined schema for
 registrar-issued entity recognition credentials.
       </p>
 
+      <p class="note" role="note">
+        <strong>Warning:</strong> The `v2.1.rc1` URL
+        (<code>https://www.w3.org/ns/credentials/v2.1rc1</code>) is temporary and will
+        be replaced at time of publication.
+      </p>
+
       <pre class="example nohighlight"
         title="UN GRID recognizes the Utopian National Business Register">
 {
@@ -3734,6 +3794,12 @@ register is a business register, and `registrationScopeList` identifies the
 company's legal form as published by the register.
       </p>
 
+      <p class="note" role="note">
+        <strong>Warning:</strong> The `v2.1.rc1` URL
+        (<code>https://www.w3.org/ns/credentials/v2.1rc1</code>) is temporary and will
+        be replaced at time of publication.
+      </p>
+
       <pre class="example nohighlight"
         title="A national business register issues a recognized entity
           credential to a registered exporter">
@@ -3816,6 +3882,12 @@ own DID document, as shown below.
       <p>
 In the final example, ACME Exports issues a commercial invoice as a
 [=verifiable credential=] using its registered DID as the issuer.
+      </p>
+
+      <p class="note" role="note">
+        <strong>Warning:</strong> The `v2.1.rc1` URL
+        (<code>https://www.w3.org/ns/credentials/v2.1rc1</code>) is temporary and will
+        be replaced at time of publication.
       </p>
 
       <pre class="example nohighlight"
@@ -3967,6 +4039,12 @@ scoped to the court. `relatedResource` fixes the version of the entry the
 register attested to.
             </p>
 
+            <p class="note" role="note">
+              <strong>Warning:</strong> The `v2.1.rc1` URL
+              (<code>https://www.w3.org/ns/credentials/v2.1rc1</code>) is temporary and will
+              be replaced at time of publication.
+            </p>
+
             <pre class="example nohighlight"
                  title="A national business register recognizes a manufacturer">
 {
@@ -4042,6 +4120,12 @@ subject of a credential issued by the European co-operation for Accreditation,
 which in turn is the subject of one issued by the International Accreditation
 Forum, where the chain terminates. The credentials carry no `recognizedIn`; a
 [=verifier=] links them by matching each `issuer` to a `credentialSubject`.
+            </p>
+
+            <p class="note" role="note">
+              <strong>Warning:</strong> The `v2.1.rc1` URL
+              (<code>https://www.w3.org/ns/credentials/v2.1rc1</code>) is temporary and will
+              be replaced at time of publication.
             </p>
 
             <pre class="example nohighlight"
@@ -4194,6 +4278,12 @@ maintains. That number would appear as a `registration` in a credential issued
 by the Commission.
             </p>
 
+            <p class="note" role="note">
+              <strong>Warning:</strong> The `v2.1.rc1` URL
+              (<code>https://www.w3.org/ns/credentials/v2.1rc1</code>) is temporary and will
+              be replaced at time of publication.
+            </p>
+
             <pre class="example nohighlight"
                  title="A notifying authority notifies a conformity assessment body">
 {
@@ -4270,6 +4360,12 @@ The conformity certificate the body then issues identifies its issuer only by
 DID. Its `evidence` cites the accreditation the body relied on.
             </p>
 
+            <p class="note" role="note">
+              <strong>Warning:</strong> The `v2.1.rc1` URL
+              (<code>https://www.w3.org/ns/credentials/v2.1rc1</code>) is temporary and will
+              be replaced at time of publication.
+            </p>
+
             <pre class="example nohighlight"
                  title="A conformity certificate issued by a notified body">
 {
@@ -4326,6 +4422,12 @@ its three root DIDs; because the credentials carry no `recognizedIn`, the
 request cannot use a `recognizedIn` object in `acceptedIssuers` and names the
 roots instead. The manufacturer signs the presentation, echoing the request's
 `challenge` and `domain`.
+            </p>
+
+            <p class="note" role="note">
+              <strong>Warning:</strong> The `v2.1.rc1` URL
+              (<code>https://www.w3.org/ns/credentials/v2.1rc1</code>) is temporary and will
+              be replaced at time of publication.
             </p>
 
             <pre class="example nohighlight"
@@ -4552,6 +4654,12 @@ then vouches for the child's key, as in an X.509 certificate chain, and the
 [=verifier=] only needs the root keys installed in advance. The identifiers
 stay `did:web`. The `verificationMethod` property on the subject is not
 defined by this specification; it comes from [[[?CID]]].
+                </p>
+
+                <p class="note" role="note">
+                  <strong>Warning:</strong> The `v2.1.rc1` URL
+                  (<code>https://www.w3.org/ns/credentials/v2.1rc1</code>) is temporary and will
+                  be replaced at time of publication.
                 </p>
 
                 <pre class="example nohighlight"
@@ -4782,6 +4890,12 @@ any [=issuer=] recognized in a given [=recognized entity credential=], rather
 than having to enumerate individual [=issuers=] it already knows:
         </p>
 
+        <p class="note" role="note">
+          <strong>Warning:</strong> The `v2.1.rc1` URL
+          (<code>https://www.w3.org/ns/credentials/v2.1rc1</code>) is temporary and will
+          be replaced at time of publication.
+        </p>
+
         <pre class="example nohighlight"
           title="A verifiable presentation request that accepts any recognized issuer">
 {
@@ -4819,6 +4933,12 @@ contains two [=verifiable credentials=]: the food safety certificate issued by
 the processing facility, and the [=recognized entity credential=], issued by the
 national food safety authority, that recognizes the facility as an [=issuer=] of
 such certificates.
+        </p>
+
+        <p class="note" role="note">
+          <strong>Warning:</strong> The `v2.1.rc1` URL
+          (<code>https://www.w3.org/ns/credentials/v2.1rc1</code>) is temporary and will
+          be replaced at time of publication.
         </p>
 
         <pre class="example nohighlight"
@@ -4992,6 +5112,12 @@ Recognized Entity Credential Propagation</a>.
 
     <section class="appendix">
       <h2>Contexts and Vocabularies</h2>
+
+      <p class="note" role="note">
+        <strong>Warning:</strong> The `v2.1.rc1` URL
+        (<code>https://www.w3.org/ns/credentials/v2.1rc1</code>) is temporary and will
+        be replaced at time of publication.
+      </p>
 
       <p>
 The terms needed to use this specification are part of the
