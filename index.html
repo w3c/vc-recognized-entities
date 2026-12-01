@@ -1003,7 +1003,8 @@ which requires the addition of the `recognizedTo` property.
       <pre class="example" title="A set of known universities in a particular nation">
 {
   "@context": [
-    "https://www.w3.org/ns/credentials/v2.1rc1"
+    "https://www.w3.org/ns/credentials/v2",
+    "https://www.w3.org/ns/credentials/recognized-entities/v1rc1"
   ],
   "type": [
     "VerifiableCredential",
@@ -1051,7 +1052,8 @@ within a [=recognized entity credential=]:
       <pre class="example nohighlight" title="A recognized entity credential supporting multiple languages">
 {
   "@context": [
-    "https://www.w3.org/ns/credentials/v2.1rc1"
+    "https://www.w3.org/ns/credentials/v2",
+    "https://www.w3.org/ns/credentials/recognized-entities/v1rc1"
   ],
   "type": [
     "VerifiableCredential",
@@ -1121,7 +1123,8 @@ in it also makes an [=action recognition=] assertion through its
       <pre class="example" title="A set of known issuers for a particular type of credential">
 {
   "@context": [
-    "https://www.w3.org/ns/credentials/v2.1rc1"
+    "https://www.w3.org/ns/credentials/v2",
+    "https://www.w3.org/ns/credentials/recognized-entities/v1rc1"
   ],
   "type": [
     "VerifiableCredential",
@@ -1192,7 +1195,8 @@ List, as defined in [[[?ETSI-TRUST-LISTS]]].
       <pre class="example" title="An entity that publishes information conforming to an EU ETSI Trust Service list">
 {
   "@context": [
-    "https://www.w3.org/ns/credentials/v2.1rc1"
+    "https://www.w3.org/ns/credentials/v2",
+    "https://www.w3.org/ns/credentials/recognized-entities/v1rc1"
   ],
   "type": [
     "VerifiableCredential",
@@ -1674,7 +1678,8 @@ determine whether the state university is itself a [=recognized entity=].
         <pre class="example" title="A diploma verifiable credential that supports credential-based discovery">
 {
   "@context": [
-    "https://www.w3.org/ns/credentials/v2.1rc1",
+    "https://www.w3.org/ns/credentials/v2",
+    "https://www.w3.org/ns/credentials/recognized-entities/v1rc1",
     "https://www.w3.org/ns/credentials/examples/v2"
   ],
   "type": [
@@ -2007,13 +2012,15 @@ schema named by that [=recognized action=]'s `credentialValidator`.
         <pre class="example" title="A verifiable presentation published at the whois service endpoint">
 {
   "@context": [
-    "https://www.w3.org/ns/credentials/v2.1rc1"
+    "https://www.w3.org/ns/credentials/v2",
+    "https://www.w3.org/ns/credentials/recognized-entities/v1rc1"
   ],
   "type": "VerifiablePresentation",
   "holder": "did:web:university.example",
   "verifiableCredential": [{
     "@context": [
-      "https://www.w3.org/ns/credentials/v2.1rc1"
+      "https://www.w3.org/ns/credentials/v2",
+      "https://www.w3.org/ns/credentials/recognized-entities/v1rc1"
     ],
     "type": [
       "VerifiableCredential",
@@ -3382,7 +3389,8 @@ which accepts only GS1 Company Prefixes that begin with `950`.
       <pre class="example" title="GS1 Global Office recognizes a GS1 Member Organization">
 {
   "@context": [
-    "https://www.w3.org/ns/credentials/v2.1rc1",
+    "https://www.w3.org/ns/credentials/v2",
+    "https://www.w3.org/ns/credentials/recognized-entities/v1rc1",
     "https://ref.gs1.org/gs1/vc/licence-context"
   ],
   "type": [
@@ -3441,7 +3449,8 @@ recognize GS1 Utopia to continue up the hierarchy.
       <pre class="example" title="A GS1 Member Organization recognizes a member company">
 {
   "@context": [
-    "https://www.w3.org/ns/credentials/v2.1rc1",
+    "https://www.w3.org/ns/credentials/v2",
+    "https://www.w3.org/ns/credentials/recognized-entities/v1rc1",
     "https://ref.gs1.org/gs1/vc/licence-context"
   ],
   "type": [
@@ -3504,7 +3513,8 @@ previous example.
       <pre class="example" title="A key credential for a trade item, issued by a member company">
 {
   "@context": [
-    "https://www.w3.org/ns/credentials/v2.1rc1",
+    "https://www.w3.org/ns/credentials/v2",
+    "https://www.w3.org/ns/credentials/recognized-entities/v1rc1",
     "https://ref.gs1.org/gs1/vc/declaration-context"
   ],
   "type": [
@@ -3705,7 +3715,8 @@ UNTP-defined schema for registrar-issued entity recognition credentials.
         title="UN GRID recognizes the Utopian National Business Register">
 {
   "@context": [
-    "https://www.w3.org/ns/credentials/v2.1rc1",
+    "https://www.w3.org/ns/credentials/v2",
+    "https://www.w3.org/ns/credentials/recognized-entities/v1rc1",
     <span class="comment">// highlighted text is from the UNTP vocabulary</span>
     <span class="highlight">"https://vocabulary.uncefact.org/untp/v2"</span>
   ],
@@ -3799,7 +3810,8 @@ company's legal form as published by the register.
           credential to a registered exporter">
 {
   "@context": [
-    "https://www.w3.org/ns/credentials/v2.1rc1",
+    "https://www.w3.org/ns/credentials/v2",
+    "https://www.w3.org/ns/credentials/recognized-entities/v1rc1",
     <span class="comment">// highlighted text is from the UNTP vocabulary</span>
     <span class="highlight">"https://vocabulary.uncefact.org/untp/v2"</span>
   ],
@@ -3843,8 +3855,7 @@ company's legal form as published by the register.
     "verificationMethod": "did:web:register.business.utopia.example#issuance-key-1",
     "cryptosuite": "ecdsa-rdfc-2019",
     "proofPurpose": "assertionMethod",
-    "proofValue": "z36XPGByaH3rvtKfwoEQXsnUXUAjwd2Ceiqke1GPfjAPAFYoXKo
-      5ftPdwE7QZ8Mw22SC5LSRQg1d8bhe3252hYJoH"
+    "proofValue": "z36XPGByaH3rvtKfwoEQXsnUXUAjwd2Ceiqke1GPfjAPAFYoXKo5ftPdwE7QZ8Mw22SC5LSRQg1d8bhe3252hYJoH"
   }
 }
       </pre>
@@ -3883,7 +3894,8 @@ In the final example, ACME Exports issues a commercial invoice as a
           registered exporter">
 {
   "@context": [
-    "https://www.w3.org/ns/credentials/v2.1rc1",
+    "https://www.w3.org/ns/credentials/v2",
+    "https://www.w3.org/ns/credentials/recognized-entities/v1rc1",
     <span class="comment">// highlighted text is from the UNTP vocabulary</span>
     <span class="highlight">"https://vocabulary.uncefact.org/untp/v2"</span>
   ],
@@ -4031,7 +4043,8 @@ register attested to.
                  title="A national business register recognizes a manufacturer">
 {
   "@context": [
-    "https://www.w3.org/ns/credentials/v2.1rc1",
+    "https://www.w3.org/ns/credentials/v2",
+    "https://www.w3.org/ns/credentials/recognized-entities/v1rc1",
     <span class="comment">// highlighted text is from the UNTP vocabulary</span>
     <span class="highlight">"https://vocabulary.uncefact.org/untp/v2"</span>
   ],
@@ -4108,7 +4121,8 @@ Forum, where the chain terminates. The credentials carry no `recognizedIn`; a
                  title="A national accreditation body accredits a conformity assessment body">
 {
   "@context": [
-    "https://www.w3.org/ns/credentials/v2.1rc1",
+    "https://www.w3.org/ns/credentials/v2",
+    "https://www.w3.org/ns/credentials/recognized-entities/v1rc1",
     <span class="comment">// highlighted text is from the UNTP vocabulary</span>
     <span class="highlight">"https://vocabulary.uncefact.org/untp/v2"</span>,
     <span class="comment">// purple text is from the CE marking ecosystem vocabulary</span>
@@ -4258,7 +4272,8 @@ by the Commission.
                  title="A notifying authority notifies a conformity assessment body">
 {
   "@context": [
-    "https://www.w3.org/ns/credentials/v2.1rc1",
+    "https://www.w3.org/ns/credentials/v2",
+    "https://www.w3.org/ns/credentials/recognized-entities/v1rc1",
     <span class="comment">// highlighted text is from the UNTP vocabulary</span>
     <span class="highlight">"https://vocabulary.uncefact.org/untp/v2"</span>,
     <span class="comment">// purple text is from the CE marking ecosystem vocabulary</span>
@@ -4334,7 +4349,8 @@ DID. Its `evidence` cites the accreditation the body relied on.
                  title="A conformity certificate issued by a notified body">
 {
   "@context": [
-    "https://www.w3.org/ns/credentials/v2.1rc1",
+    "https://www.w3.org/ns/credentials/v2",
+    "https://www.w3.org/ns/credentials/recognized-entities/v1rc1",
     <span class="comment">// highlighted text is from the UNTP vocabulary</span>
     <span class="highlight">"https://vocabulary.uncefact.org/untp/v2"</span>
   ],
@@ -4391,26 +4407,26 @@ roots instead. The manufacturer signs the presentation, echoing the request's
             <pre class="example nohighlight"
                  title="A product passport with its recognition chain stapled">
 {
-  "@context": ["https://www.w3.org/ns/credentials/v2.1rc1"],
+  "@context": ["https://www.w3.org/ns/credentials/v2", "https://www.w3.org/ns/credentials/recognized-entities/v1rc1"],
   "type": "VerifiablePresentation",
   "holder": "did:web:alphacell.example",
   "verifiableCredential": [
     <span class="comment">// each entry is a complete credential with its proof; only the</span>
     <span class="comment">// properties used to assemble the chain are shown</span>
     {
-      "@context": ["https://www.w3.org/ns/credentials/v2.1rc1", <span class="highlight">"https://vocabulary.uncefact.org/untp/v2"</span>],
+      "@context": ["https://www.w3.org/ns/credentials/v2", "https://www.w3.org/ns/credentials/recognized-entities/v1rc1", <span class="highlight">"https://vocabulary.uncefact.org/untp/v2"</span>],
       "id": "https://alphacell.example/credentials/passport/battery-123",
       "type": ["VerifiableCredential", <span class="highlight">"DigitalProductPassport"</span>],
       "issuer": "did:web:alphacell.example"
     },
     {
-      "@context": ["https://www.w3.org/ns/credentials/v2.1rc1", <span class="highlight">"https://vocabulary.uncefact.org/untp/v2"</span>],
+      "@context": ["https://www.w3.org/ns/credentials/v2", "https://www.w3.org/ns/credentials/recognized-entities/v1rc1", <span class="highlight">"https://vocabulary.uncefact.org/untp/v2"</span>],
       "id": "https://cab.example/credentials/certificate/5b1e7740",
       "type": ["VerifiableCredential", <span class="highlight">"DigitalConformityCredential"</span>],
       "issuer": "did:web:cab.example"
     },
     {
-      "@context": ["https://www.w3.org/ns/credentials/v2.1rc1"],
+      "@context": ["https://www.w3.org/ns/credentials/v2", "https://www.w3.org/ns/credentials/recognized-entities/v1rc1"],
       "id": "https://handelsregister.example/credentials/registration/b47c1e90",
       "type": ["VerifiableCredential", "RecognizedEntityCredential"],
       "issuer": "did:web:handelsregister.example",
@@ -4424,7 +4440,7 @@ roots instead. The manufacturer signs the presentation, echoing the request's
       }]
     },
     {
-      "@context": ["https://www.w3.org/ns/credentials/v2.1rc1"],
+      "@context": ["https://www.w3.org/ns/credentials/v2", "https://www.w3.org/ns/credentials/recognized-entities/v1rc1"],
       "id": "https://notifying-authority.example/credentials/notification/7c0a52ab",
       "type": ["VerifiableCredential", "RecognizedEntityCredential"],
       "issuer": "did:web:notifying-authority.example",
@@ -4438,7 +4454,7 @@ roots instead. The manufacturer signs the presentation, echoing the request's
       }]
     },
     {
-      "@context": ["https://www.w3.org/ns/credentials/v2.1rc1"],
+      "@context": ["https://www.w3.org/ns/credentials/v2", "https://www.w3.org/ns/credentials/recognized-entities/v1rc1"],
       "id": "https://dakks.example/credentials/accreditation/91b6f2d4",
       "type": ["VerifiableCredential", "RecognizedEntityCredential"],
       "issuer": "did:web:dakks.example",
@@ -4452,7 +4468,7 @@ roots instead. The manufacturer signs the presentation, echoing the request's
       }]
     },
     {
-      "@context": ["https://www.w3.org/ns/credentials/v2.1rc1"],
+      "@context": ["https://www.w3.org/ns/credentials/v2", "https://www.w3.org/ns/credentials/recognized-entities/v1rc1"],
       "id": "https://ec.europa.example/credentials/recognition/0f2f1a2c",
       "type": ["VerifiableCredential", "RecognizedEntityCredential"],
       "issuer": "did:web:ec.europa.example",
@@ -4466,7 +4482,7 @@ roots instead. The manufacturer signs the presentation, echoing the request's
       }]
     },
     {
-      "@context": ["https://www.w3.org/ns/credentials/v2.1rc1"],
+      "@context": ["https://www.w3.org/ns/credentials/v2", "https://www.w3.org/ns/credentials/recognized-entities/v1rc1"],
       "id": "https://european-accreditation.example/credentials/recognition/3d9f8c14",
       "type": ["VerifiableCredential", "RecognizedEntityCredential"],
       "issuer": "did:web:european-accreditation.example",
@@ -4480,7 +4496,7 @@ roots instead. The manufacturer signs the presentation, echoing the request's
       }]
     },
     {
-      "@context": ["https://www.w3.org/ns/credentials/v2.1rc1"],
+      "@context": ["https://www.w3.org/ns/credentials/v2", "https://www.w3.org/ns/credentials/recognized-entities/v1rc1"],
       "id": "https://iaf.example/credentials/recognition/5e7a21c9",
       "type": ["VerifiableCredential", "RecognizedEntityCredential"],
       "issuer": "did:web:iaf.example",
@@ -4618,7 +4634,8 @@ defined by this specification; it comes from [[[?CID]]].
                      title="An accreditation that also binds the subject's signing key">
 {
   "@context": [
-    "https://www.w3.org/ns/credentials/v2.1rc1",
+    "https://www.w3.org/ns/credentials/v2",
+    "https://www.w3.org/ns/credentials/recognized-entities/v1rc1",
     <span class="comment">// purple text is from the Controlled Identifiers vocabulary</span>
     <span class="external">"https://www.w3.org/ns/cid/v1"</span>
   ],
@@ -4852,7 +4869,8 @@ than having to enumerate individual [=issuers=] it already knows:
       "reason": "Please present a food safety certificate for this lot.",
       "example": {
         "@context": [
-          "https://www.w3.org/ns/credentials/v2.1rc1",
+          "https://www.w3.org/ns/credentials/v2",
+          "https://www.w3.org/ns/credentials/recognized-entities/v1rc1",
           "https://www.w3.org/ns/credentials/examples/v2"
         ],
         "type": "ExampleFoodSafetyCertificate"
@@ -4885,14 +4903,16 @@ such certificates.
           title="A verifiable presentation containing a credential and the recognized entity credential that supports it">
 {
   "@context": [
-    "https://www.w3.org/ns/credentials/v2.1rc1"
+    "https://www.w3.org/ns/credentials/v2",
+    "https://www.w3.org/ns/credentials/recognized-entities/v1rc1"
   ],
   "type": "VerifiablePresentation",
   "holder": "did:web:processor.utopia.example",
   "verifiableCredential": [{
     <span class="comment">// the credential that the verifier asked to see</span>
     "@context": [
-      "https://www.w3.org/ns/credentials/v2.1rc1",
+      "https://www.w3.org/ns/credentials/v2",
+      "https://www.w3.org/ns/credentials/recognized-entities/v1rc1",
       "https://www.w3.org/ns/credentials/examples/v2"
     ],
     "type": [
@@ -4926,7 +4946,8 @@ such certificates.
     <span class="comment">// the stapled recognized entity credential, delivered by the
     // holder so that the offline verifier does not need to fetch it</span>
     "@context": [
-      "https://www.w3.org/ns/credentials/v2.1rc1"
+      "https://www.w3.org/ns/credentials/v2",
+      "https://www.w3.org/ns/credentials/recognized-entities/v1rc1"
     ],
     <span class="highlight">"id": "https://food-safety.utopia.example/lists/processors.vc"</span>,
     "type": [
@@ -5054,13 +5075,11 @@ Recognized Entity Credential Propagation</a>.
       <h2>Contexts and Vocabularies</h2>
 
       <p>
-The terms needed to use this specification are part of the
-`https://www.w3.org/ns/credentials/v2.1rc1` context, which is defined in
-[[[VC-DATA-MODEL-2.1]]]. Some applications might want to use these terms with
-the `https://www.w3.org/ns/credentials/v2` context, which is defined in
-[[[VC-DATA-MODEL-2.0]]]. Those applications can add the
-`https://www.w3.org/ns/credentials/recognized-entities/v1rc1` context after the
-v2.0 context, as shown below.
+A document that uses the terms defined in this specification includes the
+`https://www.w3.org/ns/credentials/v2` context, which is defined in
+[[[VC-DATA-MODEL-2.0]]], followed by the
+`https://www.w3.org/ns/credentials/recognized-entities/v1rc1` context. Every
+example in this specification uses those two contexts in that order.
       </p>
 
       <p class="issue" title="Release Candidate URLs expected to change during Candidate Recommendation">
@@ -5072,42 +5091,6 @@ v2.0 context, as shown below.
         and will be replaced by a URL that ends in v1 when 
         this specification is published as a W3C Recommendation.
       </p>
-
-      <pre class="example nohighlight"
-        title="A recognized entity credential that uses the Verifiable Credentials v2.0 context">
-{
-  "@context": [
-    "https://www.w3.org/ns/credentials/v2",
-    <span class="highlight">"https://www.w3.org/ns/credentials/recognized-entities/v1rc1"</span>
-  ],
-  "type": [
-    "VerifiableCredential",
-    "RecognizedEntityCredential"
-  ],
-  "issuer": {
-    "id": "did:web:learning-commission.example",
-    "type": "RecognizedIssuer"
-  },
-  "validFrom": "2025-01-01T00:00:00Z",
-  "validUntil": "2030-01-01T00:00:00Z",
-  "credentialSubject": [{
-    "id": "did:web:university.example",
-    "type": "RecognizedEntity",
-    "name": "Example Tech",
-    "recognizedTo": {
-      "type": "RecognizedAction",
-      "action": "issue",
-      "recognizedBy": "did:web:learning-commission.example",
-      "credentialValidator": {
-        "id": "https://learning-commission.example/credentials/bachelors.json",
-        "type": "CredentialValidator",
-        "mediaType": "application/schema+json",
-        "digestMultibase": "uEiBZl963sknNAHgPyslVv6VztZpfWQoRvW1htfx-UwirFo"
-      }
-    }
-  }]
-}
-      </pre>
 
       <section class="normative">
         <h3>Context</h3>
