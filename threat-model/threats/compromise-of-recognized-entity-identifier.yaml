@@ -13,7 +13,7 @@ description: >-
   [=P6|Validate Credential(s)=] will see a valid cryptographic signature from
   a recognized identifier, and will have no basis to distinguish legitimate
   from fraudulent issuance. This is distinct from
-  [[[#unauthorized-issuer-spoofing]]] (spoofing a non-recognized issuer)
+  [[[#unrecognized-issuer-spoofing]]] (spoofing a non-recognized issuer)
   because the compromised identifier is genuinely enrolled in the registry.
 elements: [O1, E1, E2, E4, P4, P6, P7]
 tags: [security]

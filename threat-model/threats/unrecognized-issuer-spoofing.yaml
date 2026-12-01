@@ -1,12 +1,11 @@
-name: Unauthorized Issuer Spoofing
+name: Unrecognized Issuer Spoofing
 summary: >-
   An unrecognized entity fabricates, replays, or reuses a stolen [=recognized
   entity credential=] to make its [=verifiable credentials=] appear to come
   from a legitimately recognized [=issuer=].
 description: >-
-  An entity that has not been granted a
-  <code>RecognizedEntityCredential</code> by a legitimate [=E1|list
-  publisher=] attempts to present itself as a recognized issuer. The attacker
+  An entity that no legitimate [=E1|list publisher=] recognizes in a
+  <code>RecognizedEntityCredential</code> attempts to present itself as a recognized issuer. The attacker
   fabricates, replays, or reuses a stolen [=O1|recognized entity credential=]
   to make their [=O2|verifiable credentials=] appear to originate from a
   legitimately recognized entity. Without strict cryptographic verification of

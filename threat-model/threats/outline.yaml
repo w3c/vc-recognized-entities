@@ -20,7 +20,7 @@ categories:
   - name: Target Threats
     id: threat-model-target-threats
     threats:
-      - unauthorized-issuer-spoofing.yaml
+      - unrecognized-issuer-spoofing.yaml
       - recognized-entity-credential-tampering.yaml
   - name: Implementation Threats
     id: threat-model-implementation-threats
@@ -33,7 +33,7 @@ categories:
       - external-resource-substitution.yaml
       - unbounded-recognition-chain-trust.yaml
       - abuse-of-recognized-actions.yaml
-      - overly-permissive-schema-constraints.yaml
+      - overly-broad-credential-validators.yaml
       - json-schema-attack.yaml
       - server-side-request-forgery-via-retrieval.yaml
   - name: External Threats

@@ -43,7 +43,7 @@ This document describes a threat model for the
 Entities</a> specification. It identifies and analyzes security and
 privacy threats specific to ecosystems that use
 <code>RecognizedEntityCredential</code> resources to express recognition of
-entities and the actions they are authorized to perform, such as issuing or
+entities and the actions they are recognized to perform, such as issuing or
 verifying verifiable credentials.
     </p>
   </section>
@@ -251,9 +251,9 @@ entity credentials it issues.
             </td>
             <td>
 An entity — such as an individual, club, university, trade exporter, or a
-conformity assessment body — that has been granted a recognized entity
-credential by a list publisher and uses it to issue dependent verifiable
-credentials to holders. This entity controls an identifier document, such as a
+conformity assessment body — that a list publisher recognizes in a recognized
+entity credential, and that issues dependent verifiable credentials to
+holders. This entity controls an identifier document, such as a
 CID or a DID, whose identifier appears as the <code>credentialSubject.id</code>
 of the recognized entity credential and as the <code>issuer</code> of the
 dependent verifiable credentials it produces.
@@ -611,9 +611,9 @@ publish.
 
     <h3>E2 Issuer</h3>
     <p>
-An issuer is any person or organization that has been granted a
-<code>RecognizedEntityCredential</code> by a list publisher and uses
-that recognition to issue dependent verifiable credentials to holders.
+An issuer is any person or organization that a list publisher recognizes in
+a <code>RecognizedEntityCredential</code>, and that issues dependent
+verifiable credentials to holders.
 Examples include universities issuing academic credentials, national
 business registers issuing trade entity credentials, and conformity
 assessment bodies issuing product certificates.

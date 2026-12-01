@@ -17,10 +17,11 @@ description: >-
   only a top-level recognition anchor. Depth limits bound one chain. They do not
   bound how many chains a [=E4|verifier=] traverses, which
   [[[#list-retrieval-denial-of-service]]] covers. Depth limits and signature
-  checks show that each link is real. They do not show that each entity in
-  the middle of the chain stayed within the limits set for it. An entity
-  recognized for a narrow purpose can still recognize others for a broader
-  one.
+  checks show that each link is real. They do not show that each credential
+  in the middle of the chain falls within the recognition that its
+  recognizer stated. An entity recognized for a narrow purpose can still
+  issue [=O1|recognized entity credentials=] that recognize others for a
+  broader one.
 elements: [O1, E1, E4, F5, P6]
 tags: [security]
 taxonomyName: STRIDE
@@ -57,9 +58,10 @@ response:
       recognition anchor. Then they start next to the anchor and work down the
       chain. An entity in the middle of the chain might be recognized for
       more than one action. Every one of those actions has to pass its rules.
-      This lets a [=E1|list publisher=] limit who the entities it recognizes
-      can go on to recognize. Discovery always follows the chain to the top
-      of the recognition hierarchy, so a [=E4|verifier=] that recognizes an
-      entity in the middle of the chain still runs the rules set above that
-      entity. One risk remains: a recognizer that attaches no rules sets no
-      limits.
+      This lets a [=E1|list publisher=] state which recognitions, made by the
+      entities it recognizes, it also recognizes. Discovery always follows
+      the chain to the top of the recognition hierarchy, so a [=E4|verifier=]
+      that recognizes an entity in the middle of the chain still runs the
+      rules declared above that entity. One risk remains: when a recognizer
+      attaches no rules, every recognition that the entity makes passes this
+      check.

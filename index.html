@@ -778,9 +778,10 @@ such as a university that a national education authority recognizes. Every
           <li>
 <dfn class="export">Action recognition</dfn> asserts that the [=issuer=]
 recognizes the entity to perform a specific action, such as issuing
-[=verifiable credentials=] that conform to a particular schema, subject to any
-constraints expressed by [=credential validators=]. A [=recognized entity=]
-makes this assertion only through its `recognizedTo` property.
+[=verifiable credentials=] that conform to a particular schema. The
+[=credential validators=] of the action, if any, describe the [=verifiable
+credentials=] that are recognized. A [=recognized entity=] makes this
+assertion only through its `recognizedTo` property.
           </li>
         </ul>
 
@@ -799,14 +800,14 @@ entity=] appears in a recognition chain:
 When the [=recognized entity=] is the [=issuer=] of the [=verifiable
 credential=] being verified, it is recognized to perform an action only if its
 `recognizedTo` property declares a matching [=recognized action=]. Without
-`recognizedTo`, the entity is recognized, but not to perform any particular
-action.
+`recognizedTo`, the entity is recognized, but no statement is made about
+the recognition of any actions.
           </li>
           <li>
 When the [=recognized entity=] is the [=issuer=] of an intermediate
 [=recognized entity credential=], an absent `recognizedTo` property means that
-its recognizer placed no constraint on what it can recognize, so no
-[=credential validator=] runs for that link.
+its recognizer made no additional statements on what actions it
+recognizes, so no [=credential validator=] runs for that link.
           </li>
         </ul>
 
@@ -827,8 +828,8 @@ conform to a particular schema.
         <h3>RecognizedAction</h3>
 
         <p>
-A <dfn class="export">recognized action</dfn> is an action that a [=recognized
-entity=] is expected to perform.
+A <dfn class="export">recognized action</dfn> is an action that an [=issuer=]
+recognizes a [=recognized entity=] to perform.
         </p>
 
         <table class="simple">
@@ -865,9 +866,9 @@ that performed the task of recognizing.
               <td>
 The `credentialValidator` property is OPTIONAL. Its value MUST be one or more
 [=credential validators=], as defined in Section [[[#credential-validators]]],
-that provide [=verifiers=] with enough information to determine whether a
-[=verifiable credential=] produced by the [=recognized entity=] meets the
-constraints of the recognizing authority. If more than one [=credential validator=] is present,
+that provide [=verifiers=] with enough information to determine whether the
+recognizer recognizes a [=verifiable credential=] produced by the
+[=recognized entity=]. If more than one [=credential validator=] is present,
 the [=verifiable credential=] MUST satisfy every one of them.
               </td>
             </tr>
@@ -1231,9 +1232,9 @@ List, as defined in [[[?ETSI-TRUST-LISTS]]].
         <p>
 A <dfn class="export">credential validator</dfn> is a value of the
 `credentialValidator` property of a [=recognized action=]. It links to a file
-that a [=verifier=] uses to determine whether a [=verifiable credential=]
-produced by a [=recognized entity=] meets the constraints of the recognizing
-authority. The media type of that file determines what kind of [=credential
+that a [=verifier=] uses to determine whether the recognizer
+recognizes a [=verifiable credential=] produced by a [=recognized entity=].
+The media type of that file determines what kind of [=credential
 validator=] it is, and therefore how a [=verifier=] evaluates it, as described
 in Section [[[#credential-validation]]].
         </p>
@@ -1324,8 +1325,8 @@ two independent implementations of them.
           <p>
 A <dfn class="export">JavaScript credential validator</dfn> is a [=credential
 validator=] whose `mediaType` is `text/javascript`. Its `id` links to
-JavaScript code that a [=verifier=] runs to determine whether a [=verifiable
-credential=] meets the constraints of the recognizing authority. The code
+JavaScript code that a [=verifier=] runs to determine whether the recognizer 
+recognizes a [=verifiable credential=]. The code
 receives the [=verifiable credential=] being validated and, in its options, the
 recognition chain, so it can compare values across [=verifiable credentials=]
 in that chain. For example, it can confirm that an identifier in one
@@ -1557,8 +1558,9 @@ credential=]. It then follows the `recognizedIn` property on the fetched
 hierarchy. It repeats this until it reaches an `issuer` object that has no
 `recognizedIn` property, or until a configured limit is reached. The
 [=verifier=] does not stop at an [=issuer=] it recognizes. A recognizer higher
-in the hierarchy can set limits on the entities below it, and the [=verifier=]
-needs the whole chain to check those limits.
+in the hierarchy can declare [=credential validators=] that describe what it
+recognizes from the entities below it, and the [=verifier=] needs the whole
+chain to run those [=credential validators=].
         </p>
 
         <p>
@@ -1588,14 +1590,15 @@ followed by each [=recognized entity credential=] found by following
 
         <p class="note" title="Discovery does not stop at a recognized issuer">
 This algorithm does not stop when it reaches an [=issuer=] that the
-[=verifier=] recognizes. Stopping there would skip any limits that a
-recognizer above that [=issuer=] set. The algorithm returns the whole chain, up
+[=verifier=] recognizes. Stopping there would skip any [=credential
+validators=] that a recognizer above that [=issuer=] declared. The algorithm
+returns the whole chain, up
 to the top of the recognition hierarchy. Section [[[#recognition-validation]]]
 then confirms that the [=issuer=] at the top is one that the [=verifier=]
 recognizes, and runs every [=credential validator=] in the chain.
         </p>
 
-        <p class="note" title="Discovery does not check intermediate constraints">
+        <p class="note" title="Discovery does not check intermediate action recognition">
 This algorithm follows `recognizedIn` references. It does not read
 `recognizedTo`. A recognizer can attach [=credential validators=] to each
 entity it recognizes. Section [[[#recognition-validation]]] runs those
@@ -1847,7 +1850,7 @@ exceeded, not that recognition failed, so a [=verifier=] can retry with a
 larger <var>maxDuration</var>.
         </p>
 
-        <p class="note" title="Discovery does not check intermediate constraints">
+        <p class="note" title="Discovery does not check intermediate action recognition">
 This algorithm builds candidate chains. It does not read `recognizedTo`. A
 recognizer can attach [=credential validators=] to each entity it recognizes.
 Section [[[#recognition-validation]]] runs those validators on every
@@ -2096,8 +2099,9 @@ indicating whether the [=issuer=] of the first [=verifiable credential=] in
 whether that [=issuer=] is recognized to perform <var>action</var> and, where a
 [=recognized action=] declares a `credentialValidator`, whether the [=verifiable
 credential=] conforms to it. <var>actionRecognized</var> also requires that
-each [=recognized entity credential=] in the chain meets the constraints that
-its own recognizer declared. The result also contains the <var>errors</var>
+each [=recognized entity credential=] in the chain satisfies the [=credential
+validators=] that its own recognizer declared, if any. The result also
+contains the <var>errors</var>
 and <var>warnings</var> that [=credential validation=] reported.
         </p>
 
@@ -2117,7 +2121,7 @@ errors and warnings in that result to <var>result.errors</var> and
 time exceeds <var>maxDuration</var>, the algorithm raises a
 <a href="#LIMIT_EXCEEDED_ERROR">`LIMIT_EXCEEDED_ERROR`</a> identifying the
 limit instead of returning <var>result</var>. A caller can therefore tell a
-budget that ran out from a constraint that failed, and can retry with a larger
+budget that ran out from a [=credential validator=] that failed, and can retry with a larger
 <var>maxDuration</var>.
         </p>
 
@@ -2180,8 +2184,8 @@ the identifier of the [=issuer=] of <var>subject</var>. If it does not, the two
 If the `issuer` object of the final [=verifiable credential=] in
 <var>chain</var> contains a `recognizedIn` property, the chain stops short of
 the top of the recognition hierarchy, so return <var>result</var>. A chain
-that stops short might skip limits set by a recognizer above its final
-[=issuer=].
+that stops short might skip [=credential validators=] declared by a
+recognizer above its final [=issuer=].
           </li>
           <li>
 Confirm that the [=issuer=] of the final [=verifiable credential=] in
@@ -2199,8 +2203,9 @@ let <var>intermediate</var> be that [=verifiable credential=], let
 <var>chain</var>, and let <var>entity</var> be the [=recognized entity=] in
 the `credentialSubject` of <var>list</var> whose `id` is the identifier of the
 [=issuer=] of <var>intermediate</var>. If <var>entity</var> has no
-`recognizedTo` property, its recognizer placed no constraint on it, so
-continue with the next [=verifiable credential=]. Otherwise, do the following.
+`recognizedTo` property, its recognizer made no additional statements on what
+actions it recognizes, so continue with the next [=verifiable credential=].
+Otherwise, do the following.
             <ol class="algorithm">
               <li>
 Let <var>actions</var> be the [=recognized actions=] declared by the
@@ -2261,19 +2266,21 @@ All proofs are verified, and the chain is confirmed to end at an anchor, before
 any [=credential validator=] runs. The validators then run in order, starting
 next to the anchor and ending at the first [=verifiable credential=]. A
 validator declared by an entity runs only after that entity has passed the
-checks set by its own recognizer. A recognizing authority can use this to limit
-who the entities it recognizes can go on to recognize. The GS1 Prefixes in
-Section [[[#gs1-federated-identifier-example]]] are an example. The checks on
+validators declared by its own recognizer. A recognizer can use
+this to state which recognitions, made by the entities it recognizes, it also
+recognizes. The GS1 Prefixes in Section
+[[[#gs1-federated-identifier-example]]] are an example. The checks on
 intermediate credentials do not compare `action` values. Each ecosystem uses
-[=credential validators=] to say what an intermediate can recognize. At an
-intermediate credential, every [=recognized action=] that is valid at the
-evaluation time has to pass, so adding another action cannot bypass a limit.
-A validator meant for one kind of credential therefore needs to accept the
-kinds of credential it does not limit. A [=recognized action=] with no
-`credentialValidator` sets no limit of its own. The chain always reaches the
-top of the recognition hierarchy, so every limit set along it is checked. A
-[=verifier=] that also recognizes an [=issuer=] in the middle of the chain
-still checks the limits set above that [=issuer=].
+[=credential validators=] to describe which recognitions made by an
+intermediate it recognizes. At an intermediate credential, every [=recognized
+action=] that is valid at the evaluation time has to pass, so adding another
+action cannot widen what the recognizer recognizes. A validator meant for one
+kind of credential therefore needs to accept the kinds of credential it makes
+no statement about. A [=recognized action=] with no `credentialValidator` adds
+no validator of its own. The chain always reaches the top of the recognition
+hierarchy, so every validator declared along it runs. A [=verifier=] that also
+recognizes an [=issuer=] in the middle of the chain still runs the validators
+declared above that [=issuer=].
         </p>
 
         <p class="note" title="Recognition and action recognition are distinct outcomes">
@@ -2289,9 +2296,9 @@ action matters to the transaction.
         <p>
 A [=recognized entity credential=] that lacks a `recognizedTo` property for a
 given [=recognized entity=] makes an [=entity recognition=] assertion only, as
-described in Section [[[#recognizedentity]]], without constraining the actions
-it performs. A [=verifier=] that requires an explicit
-action to be recognized treats such a [=recognized entity credential=] as
+described in Section [[[#recognizedentity]]], without indicating that it
+would recognize some action(s) it performs. A [=verifier=] that requires
+an explicit action to be recognized treats such a [=recognized entity credential=] as
 producing an <var>actionRecognized</var> value of `false`.
         </p>
 
@@ -2345,9 +2352,9 @@ the order in which the chains are run, as described in Section
 
         <p>
 <dfn class="export">Credential validation</dfn> is the process by which a
-[=verifier=] determines whether a [=verifiable credential=] meets the
-constraints declared by the `credentialValidator` property of a [=recognized
-action=]. Section [[[#recognition-validation]]] runs it on each intermediate
+[=verifier=] determines whether a [=verifiable credential=] satisfies the
+[=credential validators=] declared by the `credentialValidator` property of a
+[=recognized action=]. Section [[[#recognition-validation]]] runs it on each intermediate
 [=recognized entity credential=], starting next to the anchor, and then on the
 first [=verifiable credential=] in the chain. It does so only after it has
 walked the chain, confirmed that each adjacent pair of [=verifiable
@@ -3190,7 +3197,7 @@ specification to each specific feature provided by this specification.
       </p>
 
         <section class="threat"
-          data-threat="unauthorized-issuer-spoofing.yaml">
+          data-threat="unrecognized-issuer-spoofing.yaml">
         </section>
 
         <section class="threat"
@@ -3226,7 +3233,7 @@ specification to each specific feature provided by this specification.
         </section>
 
         <section class="threat"
-          data-threat="overly-permissive-schema-constraints.yaml">
+          data-threat="overly-broad-credential-validators.yaml">
         </section>
 
         <section class="threat"
@@ -3366,10 +3373,10 @@ GS1's production systems use their own credential types and schemas.
       <p>
 In the first example below, the GS1 Global Office publishes a [=recognized
 entity credential=] recognizing a Member Organization, GS1 Utopia, as the
-licensee of GS1 Prefix `950`. The `credentialValidator` property constrains GS1
-Utopia to issuing credentials that conform to a GS1 Company Prefix Licence
-credential schema specific to GS1 Prefix `950`, which accepts only GS1 Company
-Prefixes that begin with `950`.
+licensee of GS1 Prefix `950`. Through the `credentialValidator` property, the
+GS1 Global Office recognizes GS1 Utopia to issue credentials that conform to a
+GS1 Company Prefix Licence credential schema specific to GS1 Prefix `950`,
+which accepts only GS1 Company Prefixes that begin with `950`.
       </p>
 
       <pre class="example" title="GS1 Global Office recognizes a GS1 Member Organization">
@@ -3689,9 +3696,9 @@ Protocol, such as the [[[?UNTP-DIA]]].
 In the first example below, GRID publishes a `RecognizedEntityCredential`
 recognizing the Utopian Business Register as an authoritative national
 registrar. GRID's `issuer` DID is the recognition anchor that verifiers configure
-explicitly. The `credentialValidator` property constrains the Utopian Business
-Register to issuing credentials that conform to the UNTP-defined schema for
-registrar-issued entity recognition credentials.
+explicitly. Through the `credentialValidator` property, GRID recognizes the
+Utopian Business Register to issue credentials that conform to the
+UNTP-defined schema for registrar-issued entity recognition credentials.
       </p>
 
       <pre class="example nohighlight"
@@ -3930,8 +3937,8 @@ there. That presentation, signed by ACME's DID, contains the
 ACME appears as a [=recognized entity=]. The [=verifier=] confirms that the
 invoice's `issuer.id` matches the `credentialSubject.id` in that credential.
 That credential has no `recognizedTo` property. It records that ACME is a
-registered entity, but it does not recognize ACME to perform any particular
-action. [=Recognition validation=] therefore returns a <var>recognized</var>
+registered entity and makes no statement about the recognition of any action
+that ACME performs. [=Recognition validation=] therefore returns a <var>recognized</var>
 value of `true` and an <var>actionRecognized</var> value of `false`. In this
 ecosystem the [=verifier=] relies on the registration check and not solely
 on an action.
@@ -4197,7 +4204,7 @@ ce:ScopedRecognizedAction
     a rdfs:Class ;
     rdfs:subClassOf re:RecognizedAction ;
     rdfs:label "Scoped Recognized Action" ;
-    rdfs:comment "A RecognizedAction whose authorization is bounded by jurisdiction, standard, regulation, assessment criteria, or product category — properties reused from the UNTP vocabulary." .
+    rdfs:comment "A RecognizedAction whose recognition is scoped by jurisdiction, standard, regulation, assessment criteria, or product category — properties reused from the UNTP vocabulary." .
 
 ce:ScopedRecognizedActionShape
     a sh:NodeShape ;
@@ -4528,7 +4535,7 @@ The algorithm alone is satisfied by any one candidate chain that does.
                 </li>
                 <li>
 At every hop, not only the first, the `recognizedTo` of the matched
-[=recognized entity=] permits what the next credential does: the same
+[=recognized entity=] recognizes what the next credential does: the same
 `action` and a `credentialValidator` that credential satisfies.
                 </li>
                 <li>
@@ -4552,10 +4559,10 @@ it reaches one of its configured root DIDs.
             </figure>
 
             <p class="note" title="Scope of a recognized action">
-`action` and `credentialValidator` constrain what kind of credential the
-conformity assessment body can issue, but not the regulation, conformity
-assessment module, or product category it was notified for — the limits that
-decide whether a given certificate is valid. This example carries them as
+`action` and `credentialValidator` describe which kinds of credential from the
+conformity assessment body are recognized. They do not describe the
+regulation, conformity assessment module, or product category the body was
+notified for, which decide whether a given certificate is valid. This example carries them as
 direct properties of `recognizedTo`, typed `ScopedRecognizedAction` — a
 specialization of `RecognizedAction` defined by the CE marking ecosystem —
 reusing UNTP terms for the values. A body notified only for toys would present
@@ -4566,8 +4573,8 @@ a structurally identical recognition chain.
 The accreditation credential states a scope twice, for different purposes.
 The `registrationScopeList` of its `registration` points to the scope document
 in the accreditation body's register — the body's standing in that register.
-The `ScopedRecognizedAction` states the same limits as machine-checkable
-constraints on the certificates whose issuance is recognized. A [=verifier=]
+The `ScopedRecognizedAction` states the same scope as machine-checkable
+conditions on the certificates whose issuance is recognized. A [=verifier=]
 checks the latter; the former lets it, or a person, consult the authoritative
 record. Neither is evaluated by the algorithm in
 [[[#recognition-validation]]]; both checks belong to the CE marking ecosystem.
@@ -5246,7 +5253,7 @@ lists in several key ways:
 association in a binary ASN.1 format with a fixed schema. This specification
 uses a flexible, extensible JSON-LD data model that can express arbitrary
 metadata about recognized identifiers and the actions that the entities they
-identify are authorized to perform.
+identify are recognized to perform.
           </li>
           <li>
 <strong>Trust hierarchy:</strong> X.509 PKI relies on a strictly hierarchical
@@ -5311,8 +5318,8 @@ action; it is not limited to issuing credentials for driving licenses.
 to issue mDL certificates, but does not have a general mechanism by which to
 express the scope or other types of actions a CA is recognized to perform. This
 specification's `RecognizedAction` structure explicitly captures the actions a
-recognized entity is authorized to perform and against which credential schemas,
-enabling more fine-grained authorization.
+recognized entity is recognized to perform and against which credential schemas,
+enabling more fine-grained recognition.
           </li>
           <li>
 <strong>Decentralization:</strong> The VICAL is managed by a designated VICAL
