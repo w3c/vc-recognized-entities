@@ -3450,13 +3450,15 @@ allows a [=verifier=] to traverse the hierarchy upward, using the
 [=credential-based discovery=] algorithm described in Section
 [[[#credential-based-discovery]]], until it reaches an [=issuer=] it
 recognizes. The credentials keep the properties that GS1 uses for its own
-credential chain, `extendsCredential` and `keyAuthorization`. For a licence,
-`extendsCredential` and `recognizedIn` name the same credential. For a product
-data credential they differ: `keyAuthorization` names the key credential for
-the GTIN, whereas `recognizedIn` names the GS1 Company Prefix licence, because
-the subject of a key credential is a trade item rather than the [=issuer=].
-The examples below are illustrative and omit properties, such as status
-information and render methods, that GS1 credentials also carry.
+credential chain, `extendsCredential` and `keyAuthorization`. In the GS1
+Company Prefix licence, `extendsCredential` and `recognizedIn` name the same
+credential, the GS1 Prefix licence. In the product data credential, the two
+chains differ: `keyAuthorization` names the key credential for the GTIN,
+whereas `recognizedIn` names the GS1 Company Prefix licence, because the
+subject of a key credential is a trade item rather than the [=issuer=]. The
+examples below are illustrative and omit properties that GS1 credentials also
+carry, such as status information, render methods, and the
+`extendsCredential` property of the key credential.
       </p>
 
       <p>
@@ -3485,6 +3487,7 @@ Every licence in this example declares the same validator in one
   ],
   "issuer": {
     "id": "did:web:id.gs1.org",
+    "type": "RecognizedIssuer",
     "name": "GS1 Global Office"
   },
   "validFrom": "2024-01-25T12:30:00Z",
