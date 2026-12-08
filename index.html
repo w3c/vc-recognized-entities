@@ -171,6 +171,11 @@
             status: "UN Transparency Protocol Specification (Draft)",
             publisher: "United Nations Centre for Trade Facilitation and Electronic Business (UN/CEFACT)"
           },
+          "GS1-DIGITAL-LICENSES": {
+            title: "GS1 Digital Licenses",
+            href: "https://gs1.github.io/GS1DigitalLicenses/",
+            publisher: "GS1"
+          },
           "JSONATA": {
             title: "JSONata: JSON query and transformation language",
             href: "https://docs.jsonata.org/",
@@ -1340,34 +1345,35 @@ runs that code as described in Section [[[#javascript-validator-processing]]].
           </p>
 
           <p>
-The example below shows a [=recognized action=] from a GS1 Member
-Organization that declares two [=credential validators=]. The [=JSON Schema
-credential validator=] checks the structure of a key credential issued by
-Healthy Tots. The [=JavaScript credential validator=] checks that the GTIN in
-that key credential begins with the GS1 Company Prefix licensed to Healthy
-Tots, and that the GS1 Company Prefix begins with the GS1 Prefix licensed to
-the Member Organization. The code reads both prefixes from the recognition
-chain. This approach has at least two benefits: 1) GS1 publishes one script
-that can be applied to every licensee, and 2) fetching that script is
+The example below shows the [=recognized action=] with which GS1 Utopia, a GS1
+Member Organization, recognizes Healthy Tots in the GS1 Company Prefix licence
+of Section [[[#gs1-federated-identifier-example]]]. It declares one
+[=JavaScript credential validator=]. The code checks that the GTIN in a
+credential issued by Healthy Tots begins with the GS1 Company Prefix licensed
+to Healthy Tots, which it reads from the recognition chain. Because GS1
+declares the same code at every level of its hierarchy, the code also checks
+that the GS1 Company Prefix extends the GS1 Prefix licensed to the Member
+Organization. This approach has at least two benefits: 1) GS1 publishes one
+script that can be applied to every licensee, and 2) fetching that script is
 privacy-preserving as GS1 does not learn which licensee is being verified.
+Healthy Tots issues both key credentials and product data credentials under
+this one action, so the action does not declare a [=JSON Schema credential
+validator=] for either kind of credential. Each credential refers to its own
+schema through its `credentialSchema` property instead.
           </p>
 
           <pre class="example nohighlight" title="A recognized action that declares a JavaScript credential validator">
 "recognizedTo": {
   "type": "RecognizedAction",
+  "name": "Issue GS1 keys and product data under GS1 Company Prefix 081015955",
   "action": "issue",
   "recognizedBy": "did:web:id.gs1utopia.example",
-  "credentialValidator": [{
-    "id": "https://id.gs1utopia.example/schemas/key-credential.json",
-    "type": "CredentialValidator",
-    "mediaType": "application/schema+json",
-    "digestMultibase": "uEiWQoRvpfWW1htfsknNAHgPyslVv6VztZpfwirFoBZl963"
-  }, <span class="highlight">{
-    "id": "https://id.gs1.org/validators/gs1-prefix-chain.js",
+  "credentialValidator": <span class="highlight">{
+    "id": "https://id.gs1.org/validators/gs1-recognition.js",
     "type": "CredentialValidator",
     "mediaType": "text/javascript",
-    "digestMultibase": "uEiDqN3Xo7mVq4cJ2r-5bKfXh9TzW0sLpYdE8gAuRnHc1Mw"
-  }</span>]
+    "digestMultibase": "uEiAOr2mDygSuO9jC-Ak8ubWScJY6knwYZUHm2dHEMo094Q"
+  }</span>
 }
           </pre>
         </section>
@@ -2822,24 +2828,32 @@ as instructions.
             <p>
 The example below shows the [=validator code=] referenced by the
 [=JavaScript credential validator=] in Section [[[#javascript-credential-validators]]].
-For a chain consisting of a key credential issued by Healthy Tots, the
-[=recognized entity credential=] issued by GS1 Utopia, and the [=recognized
-entity credential=] issued by the GS1 Global Office, it reads the GS1 Company
-Prefix `9506000` licensed to Healthy Tots and the GS1 Prefix `950` licensed
-to GS1 Utopia. It then confirms that the GTIN `09506000134352` begins with
-`9506000` after its leading indicator digit, and that `9506000` begins with
-`950`. If the chain ends at an anchor other than the GS1 Global Office, the
-function reports a warning, because the GS1 Prefix in the chain was then not
-checked against the GS1 Global Office's own allocation.
+A [=verifier=] runs it once for each link of the recognition chain in Section
+[[[#gs1-federated-identifier-example]]], so each call compares the
+[=verifiable credential=] being validated only with `chain[0]`, the
+[=recognized entity credential=] that recognizes its [=issuer=]. For the GS1
+Company Prefix licence, `chain[0]` is the GS1 Prefix licence, and the code
+confirms that the GS1 Company Prefix `081015955` extends the GS1 Prefix `08`.
+For the key credential and the product data credential, `chain[0]` is the GS1
+Company Prefix licence, and the code confirms that the GTIN `00810159550000`
+has a valid check digit and begins with `081015955` after its indicator digit.
+At every link, the code also confirms that the licence type allows its
+licensee to issue the type of the [=verifiable credential=], and that every
+[=recognized action=] in that credential declares the same validator again, so
+that a licensee cannot recognize others without these checks. The code uses
+only the options defined in Section [[[#javascript-validator-processing]]] and
+plain ECMAScript, so it also runs in minimal sandboxes. It is condensed from a
+validator that also covers other GS1 identification keys, GS1 Identification
+Key Licences, and delegation.
             </p>
 
-            <pre class="example" title="Validator code that checks GS1 prefixes across a recognition chain">
+            <pre class="example" title="Validator code that checks GS1 licences across a recognition chain">
 /**
- * Checks that the GTIN in a key credential begins with the GS1 Company
- * Prefix licensed to its issuer, and that each prefix licensed in the
- * recognition chain begins with the prefix licensed one level above it.
+ * Checks a credential against the GS1 licence that recognizes its issuer.
+ * A verifier runs this function once for each link of the recognition chain,
+ * so it only compares `credential` with `options.chain[0]`.
  *
- * @param {object} credential - The key credential being validated.
+ * @param {object} credential - The credential being validated.
  * @param {object} options - The validation options.
  * @param {Array&lt;object&gt;} options.chain - The rest of the recognition
  *   chain; `chain[0]` recognizes the issuer of `credential`.
@@ -2850,10 +2864,6 @@ checked against the GS1 Global Office's own allocation.
  *   warnings: Array&lt;object&gt;}} The validation result.
  */
 export default function validate(credential, options) {
-  const errors = [];
-  const warnings = [];
-  const getId = value =&gt; typeof value === 'string' ? value : value?.id;
-
   // throw on any option this validator does not recognize
   const knownOptions = new Set(['chain', 'action', 'evaluationDateTime']);
   for(const name of Object.keys(options)) {
@@ -2864,72 +2874,131 @@ export default function validate(credential, options) {
       throw error;
     }
   }
+  const errors = [];
+  const fail = (code, title, detail) =&gt; errors.push(
+    {type: `https://id.gs1.org/validators#${code}`, title, detail});
 
-  // the prefixes are read from the recognition chain, so it is required
-  const {chain} = options;
-  if(!Array.isArray(chain)) {
-    errors.push({
-      type: 'https://id.gs1.org/validators#MISSING_CHAIN',
-      title: 'Missing recognition chain',
-      detail: 'This validator requires the recognition chain.'
-    });
-    return {valid: false, errors, warnings};
+  // the licence that recognizes the issuer, and the entity it licenses
+  const licence = Array.isArray(options.chain) ? options.chain[0] : undefined;
+  const issuerId = getId(credential.issuer);
+  const entity = asArray(licence?.credentialSubject)
+    .find(subject =&gt; subject?.id === issuerId);
+  if(!entity) {
+    fail('MISSING_RECOGNIZER', 'Recognizer not found',
+      `No recognized entity ${issuerId} in chain[0].`);
+    return {valid: false, errors, warnings: []};
   }
 
-  // `prefixes[i]` is the prefix that `chain[i]` licenses to the issuer of the
-  // credential one level below it, which is `credential` when `i` is 0
-  const prefixes = [];
-  for(let i = 0; i &lt; chain.length; ++i) {
-    const issuerId = getId((i === 0 ? credential : chain[i - 1]).issuer);
-    const entity = [].concat(chain[i].credentialSubject)
-      .find(subject =&gt; subject.id === issuerId);
-    if(typeof entity?.licenceValue !== 'string') {
-      errors.push({
-        type: 'https://id.gs1.org/validators#MISSING_LICENCE',
-        title: 'Missing licence value',
-        detail: `No licensed prefix found for ${issuerId}.`
-      });
-      return {valid: false, errors, warnings};
-    }
-    prefixes.push(entity.licenceValue);
-  }
-
-  // a GTIN-14 in a GS1 Digital Link URI: https://id.gs1.org/01/{gtin}
-  const gtin = new URL(credential.credentialSubject.id).pathname.split('/')[2];
-  if(!gtin?.slice(1).startsWith(prefixes[0])) {
-    errors.push({
-      type: 'https://id.gs1.org/validators#PREFIX_MISMATCH',
-      title: 'Prefix mismatch',
-      detail: `GTIN ${gtin} does not begin with prefix ${prefixes[0]}.`
-    });
-  }
-  for(let i = 1; i &lt; prefixes.length; ++i) {
-    if(!prefixes[i - 1].startsWith(prefixes[i])) {
-      errors.push({
-        type: 'https://id.gs1.org/validators#PREFIX_MISMATCH',
-        title: 'Prefix mismatch',
-        detail: `Prefix ${prefixes[i - 1]} does not begin with prefix ${prefixes[i]}.`
-      });
+  // the licence type determines which credential types its licensee may
+  // issue; only licences may recognize entities themselves
+  const allowed = HIERARCHY[gs1Type(licence)];
+  const childType = gs1Type(credential);
+  const check = allowed?.[childType];
+  if(!check || (!HIERARCHY[childType] &amp;&amp;
+     asArray(credential.type).includes('RecognizedEntityCredential'))) {
+    fail('CREDENTIAL_TYPE_NOT_ALLOWED', 'Credential type not allowed',
+      `A ${childType} may not be issued under a ${gs1Type(licence)}, ` +
+      'and only licences may recognize entities.');
+  } else {
+    for(const subject of asArray(credential.credentialSubject)) {
+      check(entity, subject ?? {}, fail);
     }
   }
 
-  const anchorId = getId(chain.at(-1).issuer);
-  if(anchorId !== 'did:web:id.gs1.org') {
-    warnings.push({
-      type: 'https://id.gs1.org/validators#NOT_GS1_ANCHORED',
-      title: 'Chain not anchored at GS1 Global Office',
-      detail: `Chain ends at ${anchorId}, not at the GS1 Global Office.`
-    });
+  // a licensee that recognizes others passes these checks on to them
+  const required = asArray(entity.recognizedTo)
+    .flatMap(action =&gt; asArray(action?.credentialValidator))
+    .filter(validator =&gt; validator?.mediaType === 'text/javascript');
+  const actions = asArray(credential.credentialSubject)
+    .flatMap(subject =&gt; asArray(subject?.recognizedTo));
+  for(const action of actions) {
+    const declared = asArray(action?.credentialValidator);
+    for(const {id, digestMultibase} of required) {
+      if(!declared.some(validator =&gt; validator?.id === id &amp;&amp;
+          validator.digestMultibase === digestMultibase)) {
+        fail('VALIDATOR_NOT_PROPAGATED', 'Credential validator missing',
+          `A recognized action does not declare the validator ${id}.`);
+      }
+    }
   }
 
-  return {valid: errors.length === 0, errors, warnings};
+  return {valid: errors.length === 0, errors, warnings: []};
+}
+
+// licence type -&gt; credential types that its licensee may issue, each with
+// the rule that relates the issued credential to the licence
+const HIERARCHY = {
+  GS1PrefixLicenseCredential: {
+    GS1CompanyPrefixLicenseCredential: checkPrefixWithinLicence
+  },
+  GS1CompanyPrefixLicenseCredential: {
+    KeyCredential: checkGtinWithinLicence,
+    ProductDataCredential: checkGtinWithinLicence
+  }
+};
+const GS1_TYPES = new Set(Object.keys(HIERARCHY).concat(
+  ...Object.values(HIERARCHY).map(Object.keys)));
+
+// a GS1 Company Prefix extends the GS1 Prefix licensed above it
+function checkPrefixWithinLicence(entity, subject, fail) {
+  const {licenseValue: prefix} = entity;
+  const {licenseValue: companyPrefix} = subject;
+  if(!isDigits(prefix) || !isDigits(companyPrefix) ||
+     companyPrefix.length &lt;= prefix.length ||
+     !companyPrefix.startsWith(prefix)) {
+    fail('PREFIX_MISMATCH', 'Licence outside licence',
+      `Licence ${companyPrefix} does not extend licence ${prefix}.`);
+  }
+}
+
+// a GTIN in a GS1 Digital Link URI has a valid check digit and, after its
+// indicator digit, begins with the GS1 Company Prefix licensed above it
+function checkGtinWithinLicence(entity, subject, fail) {
+  const gtin = /^https:\/\/[^/?#]+\/01\/(\d{14})(?:[/?#]|$)/
+    .exec(String(subject.id))?.[1];
+  if(!gtin || !hasValidCheckDigit(gtin)) {
+    fail('INVALID_GTIN', 'Invalid GTIN',
+      `${subject.id} does not identify a GTIN with a valid check digit.`);
+  } else if(!isDigits(entity.licenseValue) ||
+     !gtin.slice(1).startsWith(entity.licenseValue)) {
+    fail('PREFIX_MISMATCH', 'GTIN outside licence',
+      `GTIN ${gtin} is not within licence ${entity.licenseValue}.`);
+  }
+}
+
+// GS1 mod-10 check digit over a numeric string that ends in it
+function hasValidCheckDigit(digits) {
+  let sum = 0;
+  for(let i = digits.length - 2, weight = 3; i &gt;= 0; --i) {
+    sum += Number(digits[i]) * weight;
+    weight = 4 - weight;
+  }
+  return (10 - sum % 10) % 10 === Number(digits[digits.length - 1]);
+}
+
+// the one GS1 hierarchy type of a credential, if it has exactly one
+function gs1Type(credential) {
+  const types = asArray(credential?.type).filter(type =&gt; GS1_TYPES.has(type));
+  return types.length === 1 ? types[0] : undefined;
+}
+
+function isDigits(value) {
+  return typeof value === 'string' &amp;&amp; /^\d+$/.test(value);
+}
+
+function getId(value) {
+  return typeof value === 'string' ? value : value?.id;
+}
+
+function asArray(value) {
+  return value === undefined ? [] : [].concat(value);
 }
         </pre>
 
             <p>
-If Healthy Tots had issued a key credential for the GTIN `09507000134352`,
-and the chain ended at the GS1 Global Office, the [=validation function=]
-would return the following [=validation result=].
+If Healthy Tots had issued a key credential for the GTIN `00810159560115`,
+which lies outside its GS1 Company Prefix, the [=validation function=] would
+return the following [=validation result=].
             </p>
 
             <pre class="example" title="A validation result that reports an error">
@@ -2937,8 +3006,8 @@ would return the following [=validation result=].
   "valid": false,
   "errors": [{
     "type": "https://id.gs1.org/validators#PREFIX_MISMATCH",
-    "title": "Prefix mismatch",
-    "detail": "GTIN 09507000134352 does not begin with prefix 9506000."
+    "title": "GTIN outside licence",
+    "detail": "GTIN 00810159560115 is not within licence 081015955."
   }],
   "warnings": []
 }
@@ -3051,7 +3120,7 @@ The example below shows the expression referenced by the [=JSONata credential
 validator=] in Section [[[#jsonata-credential-validators]]]. For a key
 credential issued by Healthy Tots, it finds the [=recognized entity=] in
 `$options.chain[0]` whose `id` is the [=issuer=] of the credential. It reads
-the `licenceValue` of that entity, which is `9506000`. It then produces a JSON
+the `licenseValue` of that entity, which is `081015955`. It then produces a JSON
 Schema whose `pattern` accepts a GTIN only if the digits after its indicator
 digit begin with that prefix. If no prefix is found, the expression produces
 the schema `false`, which no credential satisfies.
@@ -3060,7 +3129,7 @@ the schema `false`, which no credential satisfies.
           <pre class="example nohighlight" title="A JSONata expression that generates a JSON Schema from the recognition chain">
 (
   $issuerId := $type($.issuer) = "string" ? $.issuer : $.issuer.id;
-  $prefix := $options.chain[0].credentialSubject[id = $issuerId].licenceValue;
+  $prefix := $options.chain[0].credentialSubject[id = $issuerId].licenseValue;
   $prefix ? {
     "type": "object",
     "required": ["credentialSubject"],
@@ -3083,7 +3152,7 @@ the schema `false`, which no credential satisfies.
           <p>
 For the chain in Section [[[#gs1-federated-identifier-example]]], the
 expression produces the JSON Schema below. The key credential for the GTIN
-`09506000134352` conforms to it.
+`00810159550000` conforms to it.
           </p>
 
           <pre class="example nohighlight" title="The JSON Schema generated by the JSONata expression">
@@ -3097,7 +3166,7 @@ expression produces the JSON Schema below. The key credential for the GTIN
       "properties": {
         "id": {
           "type": "string",
-          "pattern": "^https://id\\.gs1\\.org/01/[0-9]9506000[0-9]+$"
+          "pattern": "^https://id\\.gs1\\.org/01/[0-9]081015955[0-9]+$"
         }
       }
     }
@@ -3324,110 +3393,130 @@ based on input from that organization and others.
 
       <p>
 GS1 operates one of the world's largest federated identifier schemes, in which
-a Global Trade Item Number (GTIN) is composed of a GS1 Company Prefix, an item
-reference, and a check digit. The GS1 Global Office allocates GS1 Prefixes to
-GS1 Member Organizations; each Member Organization licenses GS1 Company
-Prefixes, which extend its GS1 Prefix, to its member companies; and each member
-company assigns item references to create GTINs for its trade items. A detailed
-description of this use case is available in the
+a Global Trade Item Number (GTIN) is composed of an indicator digit, a GS1
+Company Prefix, an item reference, and a check digit. The GS1 Global Office
+licenses GS1 Prefixes to GS1 Member Organizations; each Member Organization
+licenses GS1 Company Prefixes, which extend its GS1 Prefix, to its member
+companies; and each member company assigns item references to create GTINs for
+its trade items. [[[?GS1-DIGITAL-LICENSES]]] expresses each of these licences,
+and the GTINs and product data that a member company issues, as a [=verifiable
+credential=]. A detailed description of this use case is available in the
 <a data-cite="VC-USE-CASES#chain-of-gs1-credentials-to-identify-a-trade-item">
 Chain of GS1 Credentials to Identify a Trade Item</a> section of
 [[[?VC-USE-CASES]]]. An example diagram of this scenario is shown below:
       </p>
 
 <figure>
-  <pre class="diagram mermaid" style="max-width:40%">
+  <pre class="diagram mermaid" style="max-width:50%">
 flowchart TD
     GS1["GS1 Global Office\n(recognition anchor)"]
     MO["GS1 Utopia\nMember Organization"]
     HT["Healthy Tots\nmember company"]
 
-    REC1["RecognizedEntityCredential\nsubject: GS1 Utopia"]
-    REC2["RecognizedEntityCredential\nsubject: Healthy Tots"]
+    PL["GS1 Prefix Licence\n(RecognizedEntityCredential)\nsubject: GS1 Utopia, 08"]
+    CPL["GS1 Company Prefix Licence\n(RecognizedEntityCredential)\nsubject: Healthy Tots, 081015955"]
     KEY["KeyCredential\nsubject: GTIN as GS1 Digital Link"]
+    DATA["ProductDataCredential\nsubject: GTIN as GS1 Digital Link"]
 
-    GS1 -->|issues| REC1
-    REC1 -->|recognizes| MO
-    MO -->|issues| REC2
-    REC2 -->|recognizes| HT
+    GS1 -->|issues| PL
+    PL -->|recognizes| MO
+    MO -->|issues| CPL
+    CPL -->|recognizes| HT
     HT -->|issues| KEY
+    HT -->|issues| DATA
 
-    KEY -.->|"issuer.recognizedIn"| REC2
-    REC2 -.->|"issuer.recognizedIn"| REC1
+    KEY -.->|"issuer.recognizedIn"| CPL
+    DATA -.->|"issuer.recognizedIn"| CPL
+    CPL -.->|"issuer.recognizedIn"| PL
 
     style GS1 fill:#005a9c,color:#fff
-    style REC1 fill:darkgray, color:white
-    style REC2 fill:darkgray, color:white
+    style PL fill:darkgray, color:white
+    style CPL fill:darkgray, color:white
     style KEY fill:teal
+    style DATA fill:teal
   </pre>
   <figcaption>Relationship of organizations and credentials in the GS1 ecosystem</figcaption>
 </figure>
 
       <p>
-This appendix demonstrates how that delegation chain can be expressed using the
-data model defined by this specification. Each level of the hierarchy publishes
-a [=recognized entity credential=] describing the entities one level below it,
-and each credential's `issuer` object carries a `recognizedIn` property
-referencing the [=recognized entity credential=] one level above it. The
-`recognizedIn` property plays a role analogous to the `extendsCredential`
-property used in GS1's own credential chain: it allows a [=verifier=] to
-traverse the hierarchy upward, using the [=credential-based discovery=]
-algorithm described in Section [[[#credential-based-discovery]]], until it
-reaches an [=issuer=] it recognizes. The examples below are illustrative;
-GS1's production systems use their own credential types and schemas.
+This appendix demonstrates how the GS1 licence credentials can themselves act
+as [=recognized entity credentials=]. Each licence credential adds the
+`RecognizedEntityCredential` type, its subject is the licensee as a
+[=recognized entity=], and its `recognizedTo` property states that the
+licensee is recognized to `issue` credentials that pass the GS1 [=credential
+validator=]. Every credential's `issuer` object carries a `recognizedIn`
+property referencing the credential whose subject is that [=issuer=]. This
+allows a [=verifier=] to traverse the hierarchy upward, using the
+[=credential-based discovery=] algorithm described in Section
+[[[#credential-based-discovery]]], until it reaches an [=issuer=] it
+recognizes. The credentials keep the properties that GS1 uses for its own
+credential chain, `extendsCredential` and `keyAuthorization`. For a licence,
+`extendsCredential` and `recognizedIn` name the same credential. For a product
+data credential they differ: `keyAuthorization` names the key credential for
+the GTIN, whereas `recognizedIn` names the GS1 Company Prefix licence, because
+the subject of a key credential is a trade item rather than the [=issuer=].
+The examples below are illustrative and omit properties, such as status
+information and render methods, that GS1 credentials also carry.
       </p>
 
       <p>
-In the first example below, the GS1 Global Office publishes a [=recognized
-entity credential=] recognizing a Member Organization, GS1 Utopia, as the
-licensee of GS1 Prefix `950`. Through the `credentialValidator` property, the
-GS1 Global Office recognizes GS1 Utopia to issue credentials that conform to a
-GS1 Company Prefix Licence credential schema specific to GS1 Prefix `950`,
-which accepts only GS1 Company Prefixes that begin with `950`.
+In the first example below, the GS1 Global Office issues a GS1 Prefix licence
+to a Member Organization, GS1 Utopia, for the GS1 Prefix `08`. Through the
+`credentialValidator` property, the GS1 Global Office recognizes GS1 Utopia to
+issue credentials that pass the [=JavaScript credential validator=] described
+in Section [[[#javascript-credential-validators]]]. That validator accepts
+only GS1 Company Prefix licences whose GS1 Company Prefix begins with `08`.
+Every licence in this example declares the same validator in one
+[=recognized action=].
       </p>
 
-      <pre class="example" title="GS1 Global Office recognizes a GS1 Member Organization">
+      <pre class="example" title="The GS1 Global Office licenses a GS1 Prefix to a GS1 Member Organization">
 {
   "@context": [
     "https://www.w3.org/ns/credentials/v2",
     "https://www.w3.org/ns/credentials/recognized-entities/v1rc1",
-    "https://ref.gs1.org/gs1/vc/licence-context"
+    "https://ref.gs1.org/gs1/vc/license-context"
   ],
+  "id": "https://id.gs1.org/licenses/prefix-08.vc",
   "type": [
     "VerifiableCredential",
+    "GS1PrefixLicenseCredential",
     "RecognizedEntityCredential"
   ],
   "issuer": {
     "id": "did:web:id.gs1.org",
-    "type": "RecognizedIssuer",
-    "name": "GS1 Global Office",
-    "url": "https://www.gs1.org/"
+    "name": "GS1 Global Office"
   },
-  "validFrom": "2025-01-01T00:00:00Z",
-  "validUntil": "2030-01-01T00:00:00Z",
-  "credentialSubject": [{
+  "validFrom": "2024-01-25T12:30:00Z",
+  "credentialSubject": {
     "id": "did:web:id.gs1utopia.example",
     "type": "RecognizedEntity",
-    "name": "GS1 Utopia",
-    "legalName": "GS1 Utopia Member Organization",
-    "url": "https://gs1utopia.example/",
-    "description": "The GS1 Member Organization for Utopia, licensee of GS1 Prefix 950.",
-    "licenceValue": "950",
+    "organization": {
+      "gs1:partyGLN": "0614141000005",
+      "gs1:organizationName": "GS1 Utopia"
+    },
+    "licenseValue": "08",
+    "alternativeLicenseValue": "8",
     "recognizedTo": {
       "type": "RecognizedAction",
+      "name": "Issue GS1 Company Prefix Licences under GS1 Prefix 08",
       "action": "issue",
       "recognizedBy": "did:web:id.gs1.org",
       "credentialValidator": {
-        "id": "https://id.gs1.org/schemas/prefix-license/950.json",
+        "id": "https://id.gs1.org/validators/gs1-recognition.js",
         "type": "CredentialValidator",
-        "mediaType": "application/schema+json",
-        "digestMultibase": "uEiBZl963sknNAHgPyslVv6VztZpfWQoRvW1htfx-UwirFo"
+        "mediaType": "text/javascript",
+        "digestMultibase": "uEiAOr2mDygSuO9jC-Ak8ubWScJY6knwYZUHm2dHEMo094Q"
       }
     }
-  }],
+  },
+  "credentialSchema": {
+    "id": "https://id.gs1.org/vc/schema/v1/prefix",
+    "type": "JsonSchema"
+  },
   "proof": {
     "type": "DataIntegrityProof",
-    "created": "2026-04-10T20:08:22Z",
+    "created": "2024-01-25T12:30:00Z",
     "verificationMethod": "did:web:id.gs1.org#issuance-key-1",
     "cryptosuite": "ecdsa-rdfc-2019",
     "proofPurpose": "assertionMethod",
@@ -3437,24 +3526,26 @@ which accepts only GS1 Company Prefixes that begin with `950`.
       </pre>
 
       <p>
-In the next example, GS1 Utopia publishes a [=recognized entity credential=]
-recognizing one of its member companies, Healthy Tots, as the licensee of GS1
-Company Prefix `9506000`. Healthy Tots is recognized to issue key credentials
-that conform to a schema specific to that company prefix. The `issuer` object
-carries a `recognizedIn` property referencing the GS1 Global Office credential
-from the previous example, allowing a [=verifier=] that does not directly
-recognize GS1 Utopia to continue up the hierarchy.
+In the next example, GS1 Utopia licenses the GS1 Company Prefix `081015955` to
+one of its member companies, Healthy Tots. The `issuer` object carries a
+`recognizedIn` property referencing the GS1 Prefix licence from the previous
+example, allowing a [=verifier=] that does not directly recognize GS1 Utopia
+to continue up the hierarchy. The [=recognized action=] declares the same
+[=credential validator=] as the GS1 Prefix licence, which that validator
+requires, so that Healthy Tots is subject to the same checks.
       </p>
 
-      <pre class="example" title="A GS1 Member Organization recognizes a member company">
+      <pre class="example" title="A GS1 Member Organization licenses a GS1 Company Prefix to a member company">
 {
   "@context": [
     "https://www.w3.org/ns/credentials/v2",
     "https://www.w3.org/ns/credentials/recognized-entities/v1rc1",
-    "https://ref.gs1.org/gs1/vc/licence-context"
+    "https://ref.gs1.org/gs1/vc/license-context"
   ],
+  "id": "https://id.gs1utopia.example/licenses/gcp-081015955.vc",
   "type": [
     "VerifiableCredential",
+    "GS1CompanyPrefixLicenseCredential",
     "RecognizedEntityCredential"
   ],
   "issuer": {
@@ -3462,36 +3553,42 @@ recognize GS1 Utopia to continue up the hierarchy.
     "type": "RecognizedIssuer",
     "name": "GS1 Utopia",
     "recognizedIn": {
-      "id": "https://id.gs1.org/lists/recognized-member-organizations.vc",
+      "id": "https://id.gs1.org/licenses/prefix-08.vc",
       "type": "RecognizedEntityCredential",
-      "name": "GS1 Register of Member Organizations"
+      "name": "GS1 Prefix Licence 08"
     }
   },
-  "validFrom": "2025-01-01T00:00:00Z",
-  "validUntil": "2030-01-01T00:00:00Z",
-  "credentialSubject": [{
+  "validFrom": "2024-01-25T12:30:00Z",
+  "credentialSubject": {
     "id": "did:web:healthytots.example",
     "type": "RecognizedEntity",
-    "name": "Healthy Tots",
-    "legalName": "Healthy Tots Baby Food, Inc.",
-    "url": "https://healthytots.example/",
-    "description": "A manufacturer of baby food, licensee of GS1 Company Prefix 9506000.",
-    "licenceValue": "9506000",
+    "organization": {
+      "gs1:partyGLN": "0810159550000",
+      "gs1:organizationName": "Healthy Tots"
+    },
+    "extendsCredential": "https://id.gs1.org/licenses/prefix-08.vc",
+    "licenseValue": "081015955",
+    "alternativeLicenseValue": "81015955",
     "recognizedTo": {
       "type": "RecognizedAction",
+      "name": "Issue GS1 keys and product data under GS1 Company Prefix 081015955",
       "action": "issue",
       "recognizedBy": "did:web:id.gs1utopia.example",
       "credentialValidator": {
-        "id": "https://id.gs1utopia.example/schemas/key-credential/9506000.json",
+        "id": "https://id.gs1.org/validators/gs1-recognition.js",
         "type": "CredentialValidator",
-        "mediaType": "application/schema+json",
-        "digestMultibase": "uEiWQoRvpfWW1htfsknNAHgPyslVv6VztZpfwirFoBZl963"
+        "mediaType": "text/javascript",
+        "digestMultibase": "uEiAOr2mDygSuO9jC-Ak8ubWScJY6knwYZUHm2dHEMo094Q"
       }
     }
-  }],
+  },
+  "credentialSchema": {
+    "id": "https://id.gs1.org/vc/schema/v1/companyprefix",
+    "type": "JsonSchema"
+  },
   "proof": {
     "type": "DataIntegrityProof",
-    "created": "2026-04-10T20:08:22Z",
+    "created": "2024-01-25T12:30:00Z",
     "verificationMethod": "did:web:id.gs1utopia.example#issuance-key-1",
     "cryptosuite": "ecdsa-rdfc-2019",
     "proofPurpose": "assertionMethod",
@@ -3501,12 +3598,12 @@ recognize GS1 Utopia to continue up the hierarchy.
       </pre>
 
       <p>
-In the final example, Healthy Tots issues a key credential whose subject is a
-GTIN expressed as a GS1 Digital Link URI. The GTIN `09506000134352` is
-constructed from the GS1 Company Prefix `9506000` licensed in the previous
+In the next example, Healthy Tots issues a key credential whose subject is a
+GTIN expressed as a GS1 Digital Link URI. The GTIN `00810159550000` is
+constructed from the GS1 Company Prefix `081015955` licensed in the previous
 example. As in the diploma example in Section
 [[[#credential-based-discovery]]], the `issuer` object carries a
-`recognizedIn` property referencing the GS1 Utopia credential from the
+`recognizedIn` property referencing the GS1 Company Prefix licence from the
 previous example.
       </p>
 
@@ -3517,6 +3614,7 @@ previous example.
     "https://www.w3.org/ns/credentials/recognized-entities/v1rc1",
     "https://ref.gs1.org/gs1/vc/declaration-context"
   ],
+  "id": "https://healthytots.example/credentials/gtin-00810159550000.vc",
   "type": [
     "VerifiableCredential",
     "KeyCredential"
@@ -3526,19 +3624,22 @@ previous example.
     "type": "RecognizedIssuer",
     "name": "Healthy Tots",
     "recognizedIn": {
-      "id": "https://id.gs1utopia.example/lists/recognized-companies.vc",
+      "id": "https://id.gs1utopia.example/licenses/gcp-081015955.vc",
       "type": "RecognizedEntityCredential",
-      "name": "GS1 Utopia Register of Licensed Companies"
+      "name": "GS1 Company Prefix Licence 081015955"
     }
   },
-  "validFrom": "2026-01-15T00:00:00Z",
+  "validFrom": "2024-01-25T12:30:00Z",
   "credentialSubject": {
-    "id": "https://id.gs1.org/01/09506000134352",
-    "name": "Healthy Tots Apple & Carrot Puree"
+    "id": "https://id.gs1.org/01/00810159550000"
+  },
+  "credentialSchema": {
+    "id": "https://id.gs1.org/vc/schema/v1/key",
+    "type": "JsonSchema"
   },
   "proof": {
     "type": "DataIntegrityProof",
-    "created": "2026-01-15T09:30:00Z",
+    "created": "2024-01-25T12:30:00Z",
     "verificationMethod": "did:web:healthytots.example#issuance-key-1",
     "cryptosuite": "ecdsa-rdfc-2019",
     "proofPurpose": "assertionMethod",
@@ -3548,42 +3649,94 @@ previous example.
       </pre>
 
       <p>
-A [=verifier=] receiving the key credential — for example, an online
+In the final example, Healthy Tots issues a product data credential about the
+same GTIN. Its `keyAuthorization` property references the key credential, and
+its `recognizedIn` property references the GS1 Company Prefix licence.
+      </p>
+
+      <pre class="example" title="A product data credential for a trade item, issued by a member company">
+{
+  "@context": [
+    "https://www.w3.org/ns/credentials/v2",
+    "https://www.w3.org/ns/credentials/recognized-entities/v1rc1",
+    "https://ref.gs1.org/gs1/vc/declaration-context",
+    "https://ref.gs1.org/gs1/vc/product-context"
+  ],
+  "id": "https://healthytots.example/credentials/product-00810159550000.vc",
+  "type": [
+    "VerifiableCredential",
+    "ProductDataCredential"
+  ],
+  "issuer": {
+    "id": "did:web:healthytots.example",
+    "type": "RecognizedIssuer",
+    "name": "Healthy Tots",
+    "recognizedIn": {
+      "id": "https://id.gs1utopia.example/licenses/gcp-081015955.vc",
+      "type": "RecognizedEntityCredential",
+      "name": "GS1 Company Prefix Licence 081015955"
+    }
+  },
+  "validFrom": "2024-01-25T12:30:00Z",
+  "credentialSubject": {
+    "id": "https://id.gs1.org/01/00810159550000",
+    "keyAuthorization": "https://healthytots.example/credentials/gtin-00810159550000.vc",
+    "product": {
+      "gs1:brand": {
+        "gs1:brandName": "Healthy Tots"
+      },
+      "gs1:productDescription": "Apple &amp; Carrot Puree"
+    }
+  },
+  "credentialSchema": {
+    "id": "https://id.gs1.org/vc/schema/v1/productdata",
+    "type": "JsonSchema"
+  },
+  "proof": {
+    "type": "DataIntegrityProof",
+    "created": "2024-01-25T12:30:00Z",
+    "verificationMethod": "did:web:healthytots.example#issuance-key-1",
+    "cryptosuite": "ecdsa-rdfc-2019",
+    "proofPurpose": "assertionMethod",
+    "proofValue": "z36XPGByaH3rvtKfwoEQXsnUXUAjwd2Ceiqke1GPfjAPAFYoXKo5ftPdwE7QZ8Mw22SC5LSRQg1d8bhe3252hYJoH"
+  }
+}
+      </pre>
+
+      <p>
+A [=verifier=] receiving the product data credential — for example, an online
 marketplace evaluating a product listing — processes the chain bottom-up using
-[=credential-based discovery=]. It follows the `recognizedIn`
-reference on the key credential's `issuer` object, verifies the proof on the
-GS1 Utopia credential, and confirms that Healthy Tots appears there as a
-[=recognized entity=]. It also confirms, via the `recognizedTo` property, that
-Healthy Tots is recognized to `issue` and that the key credential conforms to
-the schema referenced by `credentialValidator` — the schema-level counterpart of
-GS1's rule that an identification key be properly based on the licensed GS1
-Company Prefix. It then repeats the process one level up, following the
-`recognizedIn` reference on the GS1 Utopia credential's `issuer` object to the
-GS1 Global Office credential. The `issuer` object of that credential carries no
-`recognizedIn` property, so discovery ends there, completing a recognition
-chain from a single trade item to the root of the GS1 federation. The
-[=verifier=] follows the chain to the GS1 Global Office even if it recognizes
-Healthy Tots or GS1 Utopia directly. A [=holder=], such as the product's
-distributor, might staple all three credentials into a single presentation so
-that the [=verifier=] does not need to fetch any of them.
+[=credential-based discovery=]. It follows the `recognizedIn` reference on the
+product data credential's `issuer` object, verifies the proof on the GS1
+Company Prefix licence, and confirms that Healthy Tots appears there as a
+[=recognized entity=] that is recognized to `issue`. It then repeats the
+process one level up, following the `recognizedIn` reference on the GS1
+Company Prefix licence's `issuer` object to the GS1 Prefix licence. The
+`issuer` object of that credential carries no `recognizedIn` property, so
+discovery ends there, completing a recognition chain from a single trade item
+to the root of the GS1 federation. The [=verifier=] follows the chain to the
+GS1 Global Office even if it recognizes Healthy Tots or GS1 Utopia directly. A
+[=holder=], such as the product's distributor, might staple the credentials
+into a single presentation so that the [=verifier=] does not need to fetch
+any of them.
       </p>
 
       <p>
 [=Recognition validation=] then checks every link of the assembled chain,
 starting at the anchor, as described in Section
-[[[#recognition-validation]]]. First, the GS1 Utopia credential that
-recognizes Healthy Tots is checked against the [=credential validator=] that
-the GS1 Global Office declared for GS1 Utopia, which accepts only GS1 Company
-Prefixes that begin with `950`. GS1 Utopia licensed `9506000` to Healthy Tots,
-so that check passes. Next, the key credential is checked against the
-[=credential validator=] that GS1 Utopia declared for Healthy Tots. Had GS1
-Utopia recognized a company as the licensee of `9616000`, the chain would be
-rejected at the first check, before any validator declared by GS1 Utopia runs,
-even though every proof verifies and every `recognizedIn` reference
-resolves. A [=verifier=] that also recognizes GS1 Utopia directly still
-follows the chain to the GS1 Global Office, so this check still runs. The
-chain is accepted only if the GS1 Global Office is one of the [=issuers=] that
-the [=verifier=] recognizes.
+[[[#recognition-validation]]]. First, the GS1 Company Prefix licence is
+checked against the [=credential validator=] that the GS1 Global Office
+declared for GS1 Utopia, which accepts only GS1 Company Prefixes that begin
+with `08`. GS1 Utopia licensed `081015955` to Healthy Tots, so that check
+passes. Next, the product data credential is checked against the
+[=credential validator=] that GS1 Utopia declared for Healthy Tots, which
+accepts only GTINs within `081015955`. Had GS1 Utopia licensed `091015955` to
+a company, the chain would be rejected at the first check, before any
+validator declared by GS1 Utopia runs, even though every proof verifies and
+every `recognizedIn` reference resolves. A [=verifier=] that also recognizes
+GS1 Utopia directly still follows the chain to the GS1 Global Office, so this
+check still runs. The chain is accepted only if the GS1 Global Office is one
+of the [=issuers=] that the [=verifier=] recognizes.
       </p>
 
       </section>
