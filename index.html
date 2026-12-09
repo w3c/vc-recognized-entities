@@ -1369,7 +1369,7 @@ schema through its `credentialSchema` property instead.
   "action": "issue",
   "recognizedBy": "did:web:id.gs1utopia.example",
   "credentialValidator": <span class="highlight">{
-    "id": "https://id.gs1.org/validators/gs1-recognition.js",
+    "id": "https://ref.gs1.org/gs1/vc/validator/1.0.0/",
     "type": "CredentialValidator",
     "mediaType": "text/javascript",
     "digestMultibase": "uEiAOr2mDygSuO9jC-Ak8ubWScJY6knwYZUHm2dHEMo094Q"
@@ -1416,7 +1416,7 @@ with that prefix.
   "action": "issue",
   "recognizedBy": "did:web:id.gs1utopia.example",
   "credentialValidator": <span class="highlight">{
-    "id": "https://id.gs1.org/validators/gs1-company-prefix.jsonata",
+    "id": "https://ref.gs1.org/gs1/vc/validator/jsonata/1.0.0/",
     "type": "CredentialValidator",
     "mediaType": "application/jsonata",
     "digestMultibase": "uEiCk7pYw2Hn5vT0rXq3LmZs9dJ4fB8aG1oKcU6eRiNyVhA"
@@ -2876,7 +2876,7 @@ export default function validate(credential, options) {
   }
   const errors = [];
   const fail = (code, title, detail) =&gt; errors.push(
-    {type: `https://id.gs1.org/validators#${code}`, title, detail});
+    {type: `https://ref.gs1.org/gs1/vc/validators#${code}`, title, detail});
 
   // the licence that recognizes the issuer, and the entity it licenses
   const licence = Array.isArray(options.chain) ? options.chain[0] : undefined;
@@ -3005,7 +3005,7 @@ return the following [=validation result=].
 {
   "valid": false,
   "errors": [{
-    "type": "https://id.gs1.org/validators#PREFIX_MISMATCH",
+    "type": "https://ref.gs1.org/gs1/vc/validators#PREFIX_MISMATCH",
     "title": "GTIN outside licence",
     "detail": "GTIN 00810159560115 is not within licence 081015955."
   }],
@@ -3479,14 +3479,14 @@ Every licence in this example declares the same validator in one
     "https://www.w3.org/ns/credentials/recognized-entities/v1rc1",
     "https://ref.gs1.org/gs1/vc/license-context"
   ],
-  "id": "https://id.gs1.org/licenses/prefix-08.vc",
+  "id": "https://ref.gs1.org/gs1/vc/licenses/prefix-08/",
   "type": [
     "VerifiableCredential",
     "GS1PrefixLicenseCredential",
     "RecognizedEntityCredential"
   ],
   "issuer": {
-    "id": "did:web:id.gs1.org",
+    "id": "did:web:vc.gs1.org",
     "type": "RecognizedIssuer",
     "name": "GS1 Global Office"
   },
@@ -3504,9 +3504,9 @@ Every licence in this example declares the same validator in one
       "type": "RecognizedAction",
       "name": "Issue GS1 Company Prefix Licences under GS1 Prefix 08",
       "action": "issue",
-      "recognizedBy": "did:web:id.gs1.org",
+      "recognizedBy": "did:web:vc.gs1.org",
       "credentialValidator": {
-        "id": "https://id.gs1.org/validators/gs1-recognition.js",
+        "id": "https://ref.gs1.org/gs1/vc/validators/gs1-recognition/1.0.0/",
         "type": "CredentialValidator",
         "mediaType": "text/javascript",
         "digestMultibase": "uEiAOr2mDygSuO9jC-Ak8ubWScJY6knwYZUHm2dHEMo094Q"
@@ -3514,13 +3514,13 @@ Every licence in this example declares the same validator in one
     }
   },
   "credentialSchema": {
-    "id": "https://id.gs1.org/vc/schema/v1/prefix",
+    "id": "https://ref.gs1.org/gs1/vc/license-schema/1.0.0/",
     "type": "JsonSchema"
   },
   "proof": {
     "type": "DataIntegrityProof",
     "created": "2024-01-25T12:30:00Z",
-    "verificationMethod": "did:web:id.gs1.org#issuance-key-1",
+    "verificationMethod": "did:web:vc.gs1.org#issuance-key-1",
     "cryptosuite": "ecdsa-rdfc-2019",
     "proofPurpose": "assertionMethod",
     "proofValue": "z36XPGByaH3rvtKfwoEQXsnUXUAjwd2Ceiqke1GPfjAPAFYoXKo5ftPdwE7QZ8Mw22SC5LSRQg1d8bhe3252hYJoH"
@@ -3556,7 +3556,7 @@ requires, so that Healthy Tots is subject to the same checks.
     "type": "RecognizedIssuer",
     "name": "GS1 Utopia",
     "recognizedIn": {
-      "id": "https://id.gs1.org/licenses/prefix-08.vc",
+      "id": "https://ref.gs1.org/gs1/vc/licenses/prefix-08/",
       "type": "RecognizedEntityCredential",
       "name": "GS1 Prefix Licence 08"
     }
@@ -3569,7 +3569,7 @@ requires, so that Healthy Tots is subject to the same checks.
       "gs1:partyGLN": "0810159550000",
       "gs1:organizationName": "Healthy Tots"
     },
-    "extendsCredential": "https://id.gs1.org/licenses/prefix-08.vc",
+    "extendsCredential": "https://ref.gs1.org/gs1/vc/licenses/prefix-08/",
     "licenseValue": "081015955",
     "alternativeLicenseValue": "81015955",
     "recognizedTo": {
@@ -3578,7 +3578,7 @@ requires, so that Healthy Tots is subject to the same checks.
       "action": "issue",
       "recognizedBy": "did:web:id.gs1utopia.example",
       "credentialValidator": {
-        "id": "https://id.gs1.org/validators/gs1-recognition.js",
+        "id": "https://ref.gs1.org/gs1/vc/validators/gs1-recognition/1.0.0/",
         "type": "CredentialValidator",
         "mediaType": "text/javascript",
         "digestMultibase": "uEiAOr2mDygSuO9jC-Ak8ubWScJY6knwYZUHm2dHEMo094Q"
@@ -3586,7 +3586,7 @@ requires, so that Healthy Tots is subject to the same checks.
     }
   },
   "credentialSchema": {
-    "id": "https://id.gs1.org/vc/schema/v1/companyprefix",
+    "id": "https://ref.gs1.org/gs1/vc/schema/companyprefix/1.0.0/",
     "type": "JsonSchema"
   },
   "proof": {
@@ -3637,7 +3637,7 @@ previous example.
     "id": "https://id.gs1.org/01/00810159550000"
   },
   "credentialSchema": {
-    "id": "https://id.gs1.org/vc/schema/v1/key",
+    "id": "https://ref.gs1.org/gs1/vc/schema/key/1.0.0/",
     "type": "JsonSchema"
   },
   "proof": {
@@ -3692,7 +3692,7 @@ its `recognizedIn` property references the GS1 Company Prefix licence.
     }
   },
   "credentialSchema": {
-    "id": "https://id.gs1.org/vc/schema/v1/productdata",
+    "id": "https://ref.gs1.org/gs1/vc/schema/productdata/1.0.0/",
     "type": "JsonSchema"
   },
   "proof": {
