@@ -673,6 +673,21 @@ express such a hash are defined in
 Integrity of Related Resources</a> of the [[[VC-DATA-MODEL-2.1]]] specification.
         </p>
 
+        <p class="note" title="Choosing which resources to bind with a hash">
+A hash is most useful for a resource that the [=issuer=] does not expect to
+change, such as [=validator code=], a JSON Schema, or a JSONata expression. It
+binds the [=recognized entity credential=] to one exact version of that
+resource, so a [=verifier=] can detect a change made after issuance, whether by
+the publisher or by someone who has taken over the place where the resource is
+hosted. A [=verifier=] that needs stronger guarantees can decline to retrieve
+such a resource when no hash is provided. A [=credential validator=] whose `id`
+is a `data:` URL does not need a hash, because its content is part of the
+[=credential=] and is covered by the [=credential=]'s proof. A hash is less
+suitable for a resource that is updated in place, such as an entity list
+referenced by an `ExternalEntityList` entry, because every update changes the
+hash. Such lists are usually signed, and a [=verifier=] checks that signature
+as defined by the specification the list conforms to.
+        </p>
     </section>
 
     <section>
